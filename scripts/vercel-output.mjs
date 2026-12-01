@@ -63,6 +63,13 @@ writeFileSync(
     {
       version: 3,
       routes: [
+        // One public address: send the vercel.app address to the custom domain (the MCP endpoint keeps working on both).
+        {
+          src: '/((?!api/|mcp$).*)',
+          has: [{ type: 'host', value: 'access-to-housing-data.vercel.app' }],
+          status: 308,
+          headers: { Location: 'https://housing-data.dougdevitre.org/$1' },
+        },
         { src: '/(.*)', headers: security, continue: true },
         { src: '/(?!api/)(.*)', headers: { 'Content-Security-Policy': csp }, continue: true },
         { src: '/assets/(.*)', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },

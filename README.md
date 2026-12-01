@@ -10,7 +10,7 @@ Part of the **Access To** civic tech initiative.
 
 ## Which tool should I use?
 
-**Live site:** https://access-to-housing-data.vercel.app (free, no account, your files stay on your computer)
+**Live site:** https://housing-data.dougdevitre.org (free, no account, your files stay on your computer)
 
 | If you want to… | Use | What you'll get |
 |---|---|---|
@@ -27,7 +27,7 @@ Part of the **Access To** civic tech initiative.
 | (Developers) Generate code that matches the standard | **Code for developers** | TypeScript, Zod, SQL, DynamoDB or OpenAPI |
 
 **Use it inside Claude:** in Claude, go to Settings → Connectors → Add custom connector and paste
-`https://access-to-housing-data.vercel.app/api/mcp`. Then just ask, for example: *"Check this listing
+`https://housing-data.dougdevitre.org/api/mcp`. Then just ask, for example: *"Check this listing
 description for Fair Housing problems: …"*
 
 ## What's included (technical detail)

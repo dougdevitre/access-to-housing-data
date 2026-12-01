@@ -105,6 +105,7 @@ export function App() {
       </main>
 
       <footer className="footer">
+        An <a href="https://dougdevitre.org" target="_blank" rel="noreferrer">Access To</a> project by Doug Devitre · housing-data.dougdevitre.org ·
         Open source (MIT). Not affiliated with or endorsed by RESO. Field definitions derived from the RESO Data
         Dictionary under the RESO EULA. Files you validate stay in your browser.{' '}
         <a href="https://github.com/dougdevitre/access-to-housing-data" target="_blank" rel="noreferrer">

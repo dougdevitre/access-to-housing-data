@@ -73,7 +73,7 @@ function finish(kind, input, output, extraSeconds, gainDb = 0) {
       'apad=pad_dur=0.3',
     ],
     mus: ['equalizer=f=2500:t=q:w=1:g=-2.5', 'acompressor=threshold=-24dB:ratio=1.5:attack=30:release=300', `loudnorm=I=${t.lufs}:TP=${t.tp}:LRA=11`, 'afade=t=in:d=1'],
-    sfx: [`atrim=0:${extraSeconds ?? 30}`, 'highpass=f=120', 'afade=t=in:d=0.005', 'areverse,afade=t=in:d=0.005,areverse', `alimiter=limit=${Math.pow(10, t.tp / 20).toFixed(3)}`],
+    sfx: ['silenceremove=start_periods=1:start_threshold=-50dB', `atrim=0:${extraSeconds ?? 30}`, 'highpass=f=120', 'afade=t=in:d=0.005', 'areverse,afade=t=in:d=0.005,areverse', `alimiter=limit=${Math.pow(10, t.tp / 20).toFixed(3)}`],
   };
   const chain = gainDb ? [...chains[kind], `volume=${gainDb.toFixed(2)}dB`, `alimiter=limit=${Math.pow(10, t.tp / 20).toFixed(3)}:level=false`] : chains[kind];
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, '-af', chain.join(','), '-ar', '44100', '-ac', String(t.ch), '-codec:a', 'libmp3lame', '-b:a', `${t.kbps}k`, output]);
@@ -107,6 +107,18 @@ function publish(entry, kind, lang, master, extra = {}) {
     const first = ebur(tmp);
     const gain = target - first.lufs;
     if (Number.isFinite(gain) && Math.abs(gain) > 0.3) finish(kind, master, tmp, extra.seconds, gain);
+  } else {
+    // Effects: peak-normalize so every effect sits at the same level (-6 dBFS peak).
+    const vd = (() => {
+      try {
+        return execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i "${tmp}" -af volumedetect -f null - 2>&1`], { encoding: 'utf8' });
+      } catch (e) {
+        return String(e.stdout ?? '');
+      }
+    })();
+    const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(vd)?.[1]);
+    const gain = TARGET[kind].tp - peak;
+    if (Number.isFinite(gain) && Math.abs(gain) > 0.5) finish(kind, master, tmp, extra.seconds, gain);
   }
   const bytes = readFileSync(tmp);
   const hash = sha256(bytes).slice(0, 6);
@@ -296,6 +308,18 @@ async function importTakes(file) {
   const problems = [];
   mkdirSync(TAKES_DIR, { recursive: true });
   for (const it of list.items) {
+    if (it.type === 'sfx') {
+      const e = prompts.sfx.find((x) => x.id === it.id);
+      if (!e) throw new Error(`${it.id}: no prompt in audio/prompts.json`);
+      const res = await fetch(it.url);
+      if (!res.ok) throw new Error(`${it.id}: download failed (HTTP ${res.status})`);
+      const master = join(TAKES_DIR, `${it.id}.import.mp3`);
+      writeFileSync(master, Buffer.from(await res.arrayBuffer()));
+      console.log(`import ${it.id}`);
+      const hash = sha256(JSON.stringify([e.prompt, e.seconds, prompts.sfxModel])).slice(0, 16);
+      problems.push(...publish(it.id, 'sfx', null, master, { seconds: e.seconds, trigger: it.id.replace(/^sfx_/, ''), fields: { textHash: hash, model: it.model, source: 'elevenlabs-flow' } }));
+      continue;
+    }
     const s = doc.scripts.find((x) => x.id === it.id && x.lang === it.lang);
     if (!s) throw new Error(`${it.id} (${it.lang}): no script`);
     if (!s.approved) throw new Error(`${it.id} (${it.lang}): script not approved`);

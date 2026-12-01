@@ -146,3 +146,27 @@ export class SfxGate {
     return true;
   }
 }
+
+/** Builds sentence captions from per-word timings (speech-to-text output). Bracketed delivery tags are skipped. */
+export function cuesFromWords(words: Array<{ text: string; start: number; end: number }>, stepAnchors: string[] = []): Cue[] {
+  const real = words.filter((w) => !/^\[.*\]$/.test(w.text.trim()));
+  const sentences: Array<{ words: typeof real }> = [];
+  let cur: typeof real = [];
+  for (const w of real) {
+    cur.push(w);
+    if (/[.!?…]["”']?$/.test(w.text) || (/,$/.test(w.text) && cur.map((x) => x.text).join(' ').length > 110)) {
+      sentences.push({ words: cur });
+      cur = [];
+    }
+  }
+  if (cur.length) sentences.push({ words: cur });
+  const texts = sentences.map((x) => x.words.map((w) => w.text).join(' '));
+  const anchorAt = stepAnchors.map((a) => texts.findIndex((t) => t.toLowerCase().includes(a.toLowerCase())));
+  return sentences.map((x, i) => {
+    let step: number | undefined;
+    anchorAt.forEach((at, s) => {
+      if (at >= 0 && at <= i) step = s;
+    });
+    return { start: x.words[0]!.start, end: x.words[x.words.length - 1]!.end, text: texts[i]!, ...(step === undefined ? {} : { step }) };
+  });
+}

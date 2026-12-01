@@ -193,7 +193,7 @@
       "trigger": "listen",
       "text": "This calculator shows what a home really costs each month. Choose renting or buying. Enter the rent or price, the utilities, and any fees. Then enter the household's yearly income before taxes. If housing takes more than thirty percent of income, HUD calls that cost-burdened. You can print the result for a client, or copy a link with the same numbers.",
       "approved": true,
-      "performance": "[gently] This calculator shows what a home really costs each month. Choose renting or buying. Enter the rent or price, the utilities, and any fees. Then enter the household's yearly income before taxes. If housing takes more than thirty percent of income, H-U-D calls that cost-burdened. You can print the result for a client, or copy a link with the same numbers.",
+      "performance": "This calculator shows what a home really costs each month. Choose renting or buying. Enter the rent or price, the utilities, and any fees. Then enter the household's yearly income before taxes. If housing takes more than 30 percent of income, HUD calls that cost-burdened. You can print the result for a client, or copy a link with the same numbers.",
       "stepAnchors": [
         "Choose renting",
         "Enter the rent",

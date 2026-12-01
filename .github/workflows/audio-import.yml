@@ -1,0 +1,44 @@
+name: Import audio
+
+# Runs when audio/imports.json is pushed to an audio/** branch. It downloads takes already made in
+# ElevenLabs (signed links + word timings, for example from the ElevenLabs connector), finishes them
+# with the same ffmpeg chain, writes captions and the manifest, removes imports.json and pushes the
+# result to the same branch. Vercel then builds a preview of that branch for listening.
+on:
+  push:
+    branches: ['audio/**']
+    paths: ['audio/imports.json']
+
+permissions:
+  contents: write
+
+concurrency: audio-import-${{ github.ref }}
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: npm ci
+      - name: Import and finish
+        run: |
+          set +e
+          node scripts/audio-build.mjs --import audio/imports.json
+          code=$?
+          set -e
+          if [ $code -ne 0 ] && [ $code -ne 2 ]; then exit $code; fi
+      - run: npm run audio:check
+      - name: Commit the finished audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q audio/imports.json
+          git add apps/web/public/audio
+          git commit -m "Import finished audio from ElevenLabs (run ${{ github.run_id }})"
+          git push origin "HEAD:${{ github.ref_name }}"

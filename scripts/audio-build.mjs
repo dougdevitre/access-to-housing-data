@@ -8,6 +8,7 @@
 //   --kinds vo,sfx,mus        which kinds to make (default all)
 //   --takes 3                 generate N takes into audio/takes/ (pick one in audio/picks.json, then re-run)
 //   --dry-run                 list what would be generated and the estimated characters, spend nothing
+//   --import audio/imports.json  finish takes already made in ElevenLabs (signed URLs + word timings) instead of calling the API
 //
 // Secrets: the API key comes from the environment only (local .env or a CI secret). It is never written anywhere.
 import { execFileSync } from 'node:child_process';
@@ -35,7 +36,8 @@ const doc = readJson(join(ROOT, 'audio/scripts.json'));
 const prompts = readJson(join(ROOT, 'audio/prompts.json'));
 const manifest = existsSync(MANIFEST) ? readJson(MANIFEST) : { version: 1, generated: null, files: [] };
 const picks = existsSync(PICKS) ? readJson(PICKS) : {};
-const { cuesFromAlignment } = await importTs('apps/web/src/audio/logic.ts');
+const { cuesFromAlignment, cuesFromWords } = await importTs('apps/web/src/audio/logic.ts');
+const IMPORT = opt('import');
 
 const TARGET = { vo: { lufs: -16, tp: -1.5, kbps: 64, ch: 1 }, mus: { lufs: -23, tp: -2, kbps: 128, ch: 2 }, sfx: { lufs: null, tp: -6, kbps: 96, ch: 1 } };
 
@@ -241,18 +243,50 @@ async function music() {
   return problems;
 }
 
+// ---------- import takes made in ElevenLabs (for example through the ElevenLabs connector) ----------
+async function importTakes(file) {
+  const list = readJson(join(ROOT, file));
+  const problems = [];
+  mkdirSync(TAKES_DIR, { recursive: true });
+  for (const it of list.items) {
+    const s = doc.scripts.find((x) => x.id === it.id && x.lang === it.lang);
+    if (!s) throw new Error(`${it.id} (${it.lang}): no script`);
+    if (!s.approved) throw new Error(`${it.id} (${it.lang}): script not approved`);
+    if (it.spoken !== spokenText(s)) throw new Error(`${it.id} (${it.lang}): the take was made from different text than the script`);
+    const res = await fetch(it.url);
+    if (!res.ok) throw new Error(`${it.id}: download failed (HTTP ${res.status}); signed links expire, so make a fresh import`);
+    const master = join(TAKES_DIR, `${it.id}_${it.lang}.import.mp3`);
+    writeFileSync(master, Buffer.from(await res.arrayBuffer()));
+    const realWords = it.words.filter((w) => !/^\[.*\]$/.test(w.text.trim()));
+    const t0 = realWords[0]?.start ?? 0;
+    const cues = cuesFromWords(it.words, s.stepAnchors ?? []).map((c) => ({ ...c, start: r3(Math.max(0, c.start - t0 + 0.05)), end: r3(Math.max(0, c.end - t0 + 0.05)) }));
+    console.log(`import ${it.id} (${it.lang})`);
+    problems.push(
+      ...publish(it.id, 'vo', it.lang, master, {
+        page: s.guide,
+        trigger: s.trigger,
+        fields: { textHash: narrationHash(s, it.settingsRef), settingsRef: it.settingsRef, model: it.model, voiceRef: it.lang.toUpperCase(), source: 'elevenlabs-flow', cues },
+      }),
+    );
+  }
+  return problems;
+}
+
 // ---------- run ----------
-if (!DRY) {
+if (!DRY && !IMPORT) {
   if (!KEY) {
     console.error('Set ELEVENLABS_API_KEY (in .env or the environment). Use --dry-run to preview without a key.');
     process.exit(1);
   }
-  need('ffmpeg');
 }
+if (!DRY) need('ffmpeg');
 const problems = [];
-if (KINDS.has('vo')) problems.push(...(await narration()));
-if (KINDS.has('sfx')) problems.push(...(await effects()));
-if (KINDS.has('mus')) problems.push(...(await music()));
+if (IMPORT) problems.push(...(await importTakes(IMPORT)));
+else {
+  if (KINDS.has('vo')) problems.push(...(await narration()));
+  if (KINDS.has('sfx')) problems.push(...(await effects()));
+  if (KINDS.has('mus')) problems.push(...(await music()));
+}
 if (!DRY) {
   manifest.version = 1;
   manifest.generated = new Date().toISOString().slice(0, 10);

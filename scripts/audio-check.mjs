@@ -45,7 +45,7 @@ for (const f of manifest.files ?? []) {
   if (f.type === 'vo') {
     const s = doc.scripts.find((x) => x.id === f.id && x.lang === f.lang);
     if (!s) errors.push(`${key}: no script for this narration`);
-    else if (f.textHash !== narrationHash(s, doc.settings)) errors.push(`${key}: script or voice settings changed since this audio was made; regenerate it`);
+    else if (f.textHash !== narrationHash(s, f.settingsRef ?? doc.settings)) errors.push(`${key}: script or voice settings changed since this audio was made; regenerate it`);
     else if (!s.approved) errors.push(`${key}: audio exists for a script that is not approved`);
   }
 }

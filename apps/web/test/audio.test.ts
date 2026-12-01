@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MomentGate, SfxGate, allows, cueAt, cuesFromAlignment, findAudio, formatTime, parseManifest, safeSrc } from '../src/audio/logic';
+import { cuesFromWords, MomentGate, SfxGate, allows, cueAt, cuesFromAlignment, findAudio, formatTime, parseManifest, safeSrc } from '../src/audio/logic';
 
 const align = (text: string, perChar = 0.05) => ({
   characters: [...text],
@@ -62,5 +62,14 @@ describe('audio rules', () => {
     expect(s.shouldPlay(100, false)).toBe(false);
     expect(s.shouldPlay(500, true)).toBe(false);
     expect(s.shouldPlay(500, false)).toBe(true);
+  });
+
+  it('builds captions from word timings and skips delivery tags', () => {
+    const w = (text: string, start: number) => ({ text, start, end: start + 0.3 });
+    const cues = cuesFromWords([w('[gently]', 0), w('Choose', 0.5), w('one.', 1), w('Enter', 2), w('rent.', 2.5)], ['Choose', 'Enter']);
+    expect(cues).toEqual([
+      { start: 0.5, end: 1.3, text: 'Choose one.', step: 0 },
+      { start: 2, end: 2.8, text: 'Enter rent.', step: 1 },
+    ]);
   });
 });

@@ -413,3 +413,9 @@ a.btn.primary { color: #fff; }
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 700px) {
+  .topbar { gap: 10px; padding: 10px 14px; }
+  .top-actions { width: 100%; justify-content: flex-start; order: 2; }
+  .lang select { min-width: 0; max-width: 170px; }
+  .brand-sub { display: none; }
+}

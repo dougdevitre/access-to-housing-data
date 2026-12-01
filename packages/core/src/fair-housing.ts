@@ -300,6 +300,34 @@ export const FAIR_HOUSING_DISCLAIMER =
 export const FAIR_HOUSING_DISCLAIMER_ES =
   'Herramienta educativa, no es asesoría legal. Revisa el texto según la guía federal; las leyes estatales y locales pueden proteger más grupos y el contexto importa. Un resultado sin alertas no significa que el anuncio cumpla la ley.';
 
+/** Whole-word match that also works with accented letters (á, ñ, ü). */
+const es = (src: string) => new RegExp(`(?<!\\p{L})(?:${src})(?!\\p{L})`, 'giu');
+const ES_PEOPLE = 'vecindario|barrio|familia|familias|comunidad|vecinos|inquilinos?|residentes|hogar';
+
+/**
+ * Spanish-language ad wording, mapped to the same rules (and explanations) as the English patterns.
+ * Conservative on purpose: explicit preferences and exclusions only.
+ */
+const SPANISH_PATTERNS: Array<[string, RegExp]> = [
+  ['no-children', es('no\\s+(?:se\\s+(?:aceptan|permiten)\\s+)?(?:niños|niñas|menores|bebés|chicos)|sin\\s+niños|no\\s+apt[oa]\\s+para\\s+(?:niños|menores)')],
+  ['adults-only', es('(?:solo|sólo|únicamente)\\s+(?:para\\s+)?adultos|exclusivo\\s+para\\s+adultos')],
+  ['singles-couples', es('(?:ideal|perfect[oa])\\s+para\\s+(?:solteros|solteras|una\\s+pareja|parejas|recién\\s+casados)|(?:solo|sólo)\\s+(?:solteros|solteras|parejas)|no\\s+familias')],
+  ['mature-persons', es('personas\\s+maduras|inquilinos\\s+maduros')],
+  ['child-limits', es('máximo\\s+(?:\\d+|un|uno|dos|tres)\\s+(?:niños|hijos|menores)')],
+  ['older-persons', es('(?:solo|sólo)\\s+(?:para\\s+)?(?:personas\\s+mayores|adultos\\s+mayores)|(?:55|62)\\s+años\\s+o\\s+más')],
+  ['religion-exclusion', es('no\\s+(?:cristianos|católicos|judíos|musulmanes|evangélicos|protestantes|ateos)')],
+  ['religion-preference', es(`(?:${ES_PEOPLE})\\s+(?:cristian[oa]s?|católic[oa]s?|judí[oa]s?|musulman(?:a|es|as)?|evangélic[oa]s?)|(?:solo|sólo)\\s+(?:cristianos|católicos|judíos|musulmanes|evangélicos)`)],
+  ['color-preference', es(`(?:${ES_PEOPLE})\\s+(?:blanc[oa]s?|negr[oa]s?)`)],
+  ['ethnic-preference', es(`(?:${ES_PEOPLE})\\s+(?:latin[oa]s?|hispan[oa]s?|mexican[oa]s?|asiátic[oa]s?|afroamerican[oa]s?|anglos?)`)],
+  ['origin-exclusion', es('no\\s+(?:extranjeros|inmigrantes|mexicanos|latinos|hispanos|negros|blancos|asiáticos|chinos|árabes)')],
+  ['language-requirement', es('(?:solo|sólo|únicamente)\\s+(?:personas\\s+que\\s+)?habl(?:e|en|ante|antes)\\s+(?:de\\s+)?(?:inglés|español)|debe\\s+hablar\\s+(?:inglés|español)')],
+  ['sex-preference', es('(?:solo|sólo)\\s+(?:mujeres|hombres|damas|caballeros|señoritas)|no\\s+(?:hombres|mujeres)')],
+  ['disability-exclusion', es('no\\s+(?:sillas\\s+de\\s+ruedas|discapacitados|minusválidos|animales\\s+de\\s+(?:servicio|asistencia))')],
+  ['source-of-income', es('no\\s+(?:se\\s+aceptan\\s+)?(?:vales(?:\\s+de\\s+vivienda)?|vouchers?|secci[oó]n\\s*8|section\\s*8|asistencia\\s+(?:pública|de\\s+vivienda))')],
+  ['neighborhood-character', es('(?:vecindario|barrio|zona|colonia)\\s+exclusiv[oa]')],
+  ['school-quality', es('(?:excelentes|mejores|buenas|las\\s+mejores)\\s+escuelas')],
+];
+
 export function checkFairHousing(text: string, lang: 'en' | 'es' = 'en'): FairHousingResult {
   // Mask acceptable phrases with spaces (same length, so offsets stay aligned).
   let masked = text;
@@ -308,12 +336,17 @@ export function checkFairHousing(text: string, lang: 'en' | 'es' = 'en'): FairHo
   }
 
   const findings: FairHousingFinding[] = [];
-  for (const rule of RULES) {
-    rule.pattern.lastIndex = 0;
-    for (const m of masked.matchAll(rule.pattern)) {
+  const byId = new Map(RULES.map((r) => [r.id, r]));
+  const passes: Array<[Rule, RegExp]> = [
+    ...RULES.map((r) => [r, r.pattern] as [Rule, RegExp]),
+    ...SPANISH_PATTERNS.flatMap(([id, re]) => (byId.has(id) ? [[byId.get(id)!, re] as [Rule, RegExp]] : [])),
+  ];
+  for (const [rule, pattern] of passes) {
+    pattern.lastIndex = 0;
+    for (const m of masked.matchAll(pattern)) {
       const start = m.index ?? 0;
       const end = start + m[0].length;
-      if (findings.some((f) => start < f.end && end > f.start && f.level === 'likely')) continue;
+      if (findings.some((f) => start < f.end && end > f.start && (f.level === 'likely' || f.ruleId === rule.id))) continue;
       findings.push({
         ruleId: rule.id,
         category: rule.category,

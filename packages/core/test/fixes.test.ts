@@ -53,3 +53,19 @@ describe('spanish', () => {
     expect(script(es)).toBe(script(en));
   });
 });
+
+describe('Spanish ad text', () => {
+  it('flags explicit Spanish preferences with the matching rule', () => {
+    const r = checkFairHousing('Solo adultos, no se aceptan niños. Ideal para una pareja. No se aceptan vales de vivienda. Vecindario exclusivo.', 'es');
+    const ids = r.findings.map((f) => f.ruleId);
+    expect(ids).toEqual(expect.arrayContaining(['adults-only', 'no-children', 'singles-couples', 'source-of-income', 'neighborhood-character']));
+    expect(r.findings.find((f) => f.ruleId === 'no-children')!.message).toMatch(/niños/);
+  });
+  it('does not flag neutral Spanish descriptions', () => {
+    const r = checkFairHousing('Casa de tres recámaras con patio, cerca de la parada de autobús y del parque. Rampa para silla de ruedas.');
+    expect(r.findings).toHaveLength(0);
+  });
+  it('still checks English text the same way', () => {
+    expect(checkFairHousing('Adults only, no kids').likely).toBe(2);
+  });
+});

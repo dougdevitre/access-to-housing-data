@@ -217,7 +217,7 @@ whether an ad is lawful.
 
 - Pages and the 2.9 MB dictionary load only when needed, so the home page, calculator, Fair Housing check, income limits and finder stay fast on phones.
 - Automated WCAG 2.2 AA checks (axe-core) run against every main page in English and Spanish; manual testing with screen readers is still recommended.
-- Spanish covers the interface, help text, calculator results, Fair Housing explanations and the published finder page. The Fair Housing check still matches English ad text. Spanish text should be reviewed by a native speaker.
+- Spanish covers the interface, help text, calculator results, Fair Housing explanations and the published finder page. The Fair Housing check reads ads written in English or Spanish (Spanish patterns are conservative: explicit preferences and exclusions only). Spanish text should be reviewed by a native speaker.
 - "Fix in place" only applies changes automatically when they can't change meaning (capital letters, number formats, column names). Spelling guesses need a click each.
 - Feedback: nothing is sent from the site. People can copy their note to send privately or post a public GitHub issue.
 - A 5-person test plan is in [docs/usability-test-kit.md](docs/usability-test-kit.md).

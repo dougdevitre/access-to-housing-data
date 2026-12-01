@@ -3,6 +3,10 @@ import { CATEGORY_LABELS, CATEGORY_LABELS_ES, FAIR_HOUSING_SOURCES, checkFairHou
 import { useTr, useUi } from '../i18n';
 import { Term } from '../Term';
 
+const SAMPLE_ES =
+  'Hermosa casa de tres recámaras con recámara principal y sala familiar. Ideal para una pareja: solo adultos, no se aceptan niños. ' +
+  'Calles tranquilas, a pocos pasos del parque, cerca de las mejores escuelas en un vecindario exclusivo.';
+
 const SAMPLE =
   'Charming three-bedroom home with a master bedroom, family room and walk-in closets. Perfect for a couple — adults only, no kids. ' +
   'Quiet streets, walking distance to the park, near great schools in an exclusive neighborhood.';
@@ -21,8 +25,8 @@ export function FairHousing() {
         <h2 className="panel-title">{tr('About this checker', 'Sobre esta revisión')}</h2>
         <p className="small">
           {tr(
-            'It flags wording in listing remarks and ads for review, based on HUD\'s guidance on advertising under the Fair Housing Act. Phrases HUD\'s guidance describes as acceptable, such as "master bedroom", "family room" and "walking distance", are not flagged.',
-            'Marca palabras en descripciones y anuncios para revisión, según la guía de HUD sobre publicidad bajo la Ley de Vivienda Justa. Las frases que HUD considera aceptables, como "master bedroom", "family room" y "walking distance", no se marcan. La revisión busca texto en inglés; las explicaciones aparecen en español.',
+            'It flags wording in listing remarks and ads for review, based on HUD\'s guidance on advertising under the Fair Housing Act. Phrases HUD\'s guidance describes as acceptable, such as "master bedroom", "family room" and "walking distance", are not flagged. Works on ads written in English or Spanish.',
+            'Marca palabras en descripciones y anuncios para revisión, según la guía de HUD sobre publicidad bajo la Ley de Vivienda Justa. Las frases que HUD considera aceptables, como "master bedroom", "family room" y "walking distance", no se marcan. Revisa anuncios escritos en inglés o en español.',
           )}
         </p>
         <ul className="legend small">
@@ -42,7 +46,7 @@ export function FairHousing() {
         <div className="output-head">
           <label htmlFor="fh-text"><strong>{tr('Listing remarks or ad text', 'Descripción o texto del anuncio')}</strong></label>
           <div className="row">
-            <button type="button" className="btn link" onClick={() => setText(SAMPLE)}>{tr('Try an example', 'Probar un ejemplo')}</button>
+            <button type="button" className="btn link" onClick={() => setText(ui === 'es' ? SAMPLE_ES : SAMPLE)}>{tr('Try an example', 'Probar un ejemplo')}</button>
             <button type="button" className="btn" disabled={!text} onClick={() => setText('')}>{tr('Clear', 'Borrar')}</button>
           </div>
         </div>

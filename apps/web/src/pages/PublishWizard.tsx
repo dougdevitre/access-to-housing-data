@@ -21,6 +21,19 @@ export interface PublishWork {
 
 const EMPTY: PublishWork = { step: 0, name: '', records: [], textValues: false };
 
+/** Fictional homes with a few realistic mistakes, so step 2 shows how fixing works. */
+function exampleWithMistakes(): DataRecord[] {
+  const homes = sampleAffordableListings();
+  if (homes[0]) homes[0] = { ...homes[0], ListPrice: '$1,150' };
+  if (homes[1]) homes[1] = { ...homes[1], StandardStatus: 'active' };
+  if (homes[2]) {
+    const { BedroomsTotal, ...rest } = homes[2];
+    homes[2] = { ...rest, bedroomstotal: BedroomsTotal };
+  }
+  if (homes[3]) homes[3] = { ...homes[3], AH_WaitlistStatus: 'Waitlist Opn' };
+  return homes;
+}
+
 export function PublishWizard({ index }: { index: SchemaIndex }) {
   const tr = useTr();
   const [w, setW, reset] = usePersistentState<PublishWork>(PUBLISH_KEY, EMPTY);
@@ -117,7 +130,7 @@ export function PublishWizard({ index }: { index: SchemaIndex }) {
             <div className="card static">
               <h3>{tr('Just looking?', '¿Solo quiere ver?')}</h3>
               <p className="small">{tr('Load 8 fictional homes to see how it works.', 'Cargue 8 viviendas ficticias para ver cómo funciona.')}</p>
-              <button type="button" className="btn" onClick={() => setW({ step: 0, name: 'example-homes', records: sampleAffordableListings(), textValues: false })}>
+              <button type="button" className="btn" onClick={() => setW({ step: 0, name: 'example-homes', records: exampleWithMistakes(), textValues: false })}>
                 {tr('Try an example', 'Probar un ejemplo')}
               </button>
             </div>

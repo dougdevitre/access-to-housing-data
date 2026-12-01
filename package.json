@@ -12,7 +12,7 @@
     "apps/web"
   ],
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "schema": "node scripts/build-schema.mjs",
@@ -29,6 +29,6 @@
     "esbuild": "^0.28.2",
     "read-excel-file": "^9.3.20",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "vitest": "^5.1.2"
   }
 }

@@ -56,7 +56,7 @@ export function createMcpServer(index: SchemaIndex, store: MockStore): McpServer
     'validate_records',
     {
       description: 'Validate records against a resource: types, dates, lengths and lookup values, with suggested fixes.',
-      inputSchema: { resource: z.string(), records: z.array(z.record(z.unknown())).max(1000) },
+      inputSchema: { resource: z.string(), records: z.array(z.record(z.string(), z.unknown())).max(1000) },
       annotations: readOnly,
     },
     async ({ resource, records }) => {
@@ -73,7 +73,7 @@ export function createMcpServer(index: SchemaIndex, store: MockStore): McpServer
     'score_listing',
     {
       description: 'Score a Property record for completeness (0–100) and list missing key fields.',
-      inputSchema: { record: z.record(z.unknown()) },
+      inputSchema: { record: z.record(z.string(), z.unknown()) },
       annotations: readOnly,
     },
     async ({ record }) => json(scoreCompleteness(index, 'Property', record as DataRecord)),

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { calculateMonthlyCost, type CostInput, type CostMode } from '@access-to-housing-data/core';
 import { useTr, useUi } from '../i18n';
 import { Term } from '../Term';
 import { copyText } from '../util';
+import { useAudio } from '../audio/AudioProvider';
 
 const SHARE_KEYS: Array<keyof CostInput> = ['householdIncomeAnnual', 'rentMonthly', 'price', 'downPayment', 'interestRatePct', 'termYears', 'propertyTaxAnnual', 'insuranceAnnual', 'hoaMonthly', 'utilitiesMonthly', 'otherMonthly'];
 
@@ -66,6 +67,7 @@ export function CostCalculator() {
   const tr = useTr();
   const ui = useUi();
   const [copied, setCopied] = useState(false);
+  const audio = useAudio();
   const [v, setV] = useState<CostInput>(() => ({
     mode: 'rent',
     householdIncomeAnnual: 42000,
@@ -92,6 +94,16 @@ export function CostCalculator() {
     </label>
   );
   const pct = r.percentOfIncome ?? 0;
+  useEffect(() => {
+    if (!r.level) return;
+    const t = setTimeout(() => {
+      const within = r.level === 'affordable';
+      audio.sfx(within ? 'calc-within' : 'calc-over');
+      audio.moment(within ? 'costs-within' : 'costs-over');
+    }, 1500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r.level]);
   const level = r.level ? LEVEL_TEXT[r.level] : null;
 
   return (
@@ -188,7 +200,10 @@ export function CostCalculator() {
         </p>
 
         <div className="row wrap no-print share-row">
-          <button type="button" className="btn" onClick={() => window.print()}>
+          <button type="button" className="btn" onClick={() => {
+            audio.sfx('print');
+            window.print();
+          }}>
             {tr('Print for client', 'Imprimir para el cliente')}
           </button>
           <button
@@ -196,6 +211,8 @@ export function CostCalculator() {
             className="btn ghost"
             onClick={async () => {
               setCopied(await copyText(shareLink(v)));
+              audio.sfx('copy');
+              audio.moment('costs-link');
               setTimeout(() => setCopied(false), 2000);
             }}
           >

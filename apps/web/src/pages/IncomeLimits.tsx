@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   STANDARD_TIERS,
   checkHousehold,
@@ -12,6 +12,7 @@ import { download } from '../util';
 import { loadSavedProfile, saveProfile } from '../profile-store';
 import { useTr } from '../i18n';
 import { Term } from '../Term';
+import { useAudio } from '../audio/AudioProvider';
 
 const SIZES = [1, 2, 3, 4, 5, 6, 7, 8];
 const money = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
@@ -30,6 +31,17 @@ export function IncomeLimits() {
   const ready = errors.length === 0;
   const tables = useMemo(() => (ready ? limitTables(p) : null), [p, ready]);
   const household = ready && income ? checkHousehold(p, size, Number(income)) : null;
+  const audio = useAudio();
+  useEffect(() => {
+    if (ready) audio.moment('income-ready');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+  useEffect(() => {
+    if (!household) return;
+    const t = setTimeout(() => audio.moment('income-check'), 1500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!household]);
 
   const setTable = (key: 'veryLow50' | 'extremelyLow30' | 'low80', i: number, v: string) =>
     setP((cur) => {
@@ -153,6 +165,8 @@ export function IncomeLimits() {
               className="btn primary"
               onClick={() => {
                 saveProfile(p);
+                audio.sfx('save');
+                audio.moment('step3-saved');
                 setSaved(true);
                 setTimeout(() => setSaved(false), 1800);
               }}

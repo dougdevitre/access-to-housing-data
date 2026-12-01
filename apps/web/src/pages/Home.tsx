@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AUDIENCES, GLOSSARY, GUIDES, type ToolId } from '../guides';
 import { AUDIENCES_ES, GLOSSARY_ES, guideFor } from '../guides-es';
 import { useTr, useUi } from '../i18n';
 import { copyText } from '../util';
+import { ListenButton } from '../audio/SoundControls';
+import { useAudio } from '../audio/AudioProvider';
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -20,6 +22,7 @@ export function Home() {
   const tr = useTr();
   const [q, setQ] = useState('');
   const [copied, setCopied] = useState(false);
+  const audio = useAudio();
   const mcpUrl = `${window.location.origin}/api/mcp`;
 
   const results = useMemo(() => {
@@ -37,6 +40,19 @@ export function Home() {
       .slice(0, 5);
   }, [q, ui]);
 
+  useEffect(() => {
+    if (!q.trim()) return;
+    const t = setTimeout(() => {
+      if (results.length) audio.sfx('search-results');
+      else {
+        audio.sfx('search-none');
+        audio.moment('search-none');
+      }
+    }, 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
   return (
     <div className="home">
       <section className="hero">
@@ -47,6 +63,7 @@ export function Home() {
             'Publique viviendas asequibles, vea si una vivienda es asequible, detecte problemas de Vivienda Justa y limpie hojas de cálculo de viviendas. No necesita cuenta. Sus archivos nunca salen de su computadora.',
           )}
         </p>
+        <ListenButton page="home" />
         <div className="ask" role="search">
           <label htmlFor="ask-input" className="ask-label">
             {tr('What do you want to do?', '¿Qué quiere hacer?')}

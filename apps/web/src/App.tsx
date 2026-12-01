@@ -8,6 +8,8 @@ import { useSchemaIndex } from './schema-loader';
 import { usePersistentState } from './storage';
 import { Feedback } from './Feedback';
 import { Home } from './pages/Home';
+import { AudioProvider, useAudio } from './audio/AudioProvider';
+import { SoundMenu } from './audio/SoundControls';
 
 type PageProps = { index: SchemaIndex; lang: Language };
 
@@ -73,6 +75,8 @@ export function App() {
 
   return (
     <LangContext.Provider value={{ lang, ui }}>
+      <AudioProvider page={tab}>
+      <PageSounds tab={tab} />
       <div className="app">
         <a className="skip-link" href="#main" onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())}>
           {ui === 'es' ? 'Saltar al contenido' : 'Skip to main content'}
@@ -90,6 +94,7 @@ export function App() {
           </a>
           <Nav tab={tab} />
           <div className="top-actions">
+            <SoundMenu />
             <label className="lang">
               <span className="sr-only">{ui === 'es' ? 'Idioma' : 'Language'}</span>
               <select value={lang} onChange={(e) => setLang(e.target.value as Language)}>
@@ -146,8 +151,25 @@ export function App() {
           </a>
         </footer>
       </div>
+      </AudioProvider>
     </LangContext.Provider>
   );
+}
+
+/** A soft page-turn sound on navigation (only when effects are on). */
+function PageSounds({ tab }: { tab: TabId }) {
+  const { sfx, moment } = useAudio();
+  const first = useRef(true);
+  const count = useRef(0);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    sfx('page');
+    if (++count.current === 2) moment('first-tip');
+  }, [tab, sfx, moment]);
+  return null;
 }
 
 function Loading() {
@@ -164,6 +186,7 @@ function Nav({ tab }: { tab: TabId }) {
   const [open, setOpen] = useState<string | null>(null);
   const ref = useRef<HTMLElement>(null);
   const tr = useTr();
+  const { sfx } = useAudio();
   const ui = tr('en', 'es') as 'en' | 'es';
 
   useEffect(() => setOpen(null), [tab]);
@@ -201,7 +224,10 @@ function Nav({ tab }: { tab: TabId }) {
               className={current ? 'menu-btn active' : 'menu-btn'}
               aria-expanded={isOpen}
               aria-controls={`menu-${g.id}`}
-              onClick={() => setOpen(isOpen ? null : g.id)}
+              onClick={() => {
+                setOpen(isOpen ? null : g.id);
+                sfx(isOpen ? 'menu-close' : 'menu-open');
+              }}
             >
               {g[ui]} <span aria-hidden="true">▾</span>
             </button>

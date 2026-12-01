@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { applyMapping, parseCsv, suggestMappings, toCsv, type DataRecord, type SchemaIndex } from '@access-to-housing-data/core';
 import { download } from '../util';
 import { FileDrop } from '../FileDrop';
 import { downloadTable } from '../files';
+import { useAudio } from '../audio/AudioProvider';
 
 const REASON_LABEL: Record<string, string> = {
   exact: 'Exact match',
@@ -32,6 +33,12 @@ export function Mapper({ index }: { index: SchemaIndex }) {
   );
   const fieldNames = useMemo(() => index.fieldsFor(resource).map((f) => f.name).sort(), [index, resource]);
   const mapped = Object.values(mapping).filter(Boolean).length;
+  const audio = useAudio();
+  const hasGuess = suggestions.some((s) => s.reason === 'similar');
+  useEffect(() => {
+    if (hasGuess) audio.moment('map-guess');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasGuess]);
 
   const load = (fileName: string, text: string) => {
     try {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   KEY_PROPERTY_FIELDS,
   PROPERTY_TYPE_CODES,
@@ -17,6 +17,7 @@ import {
 } from '@access-to-housing-data/core';
 import { download } from '../util';
 import { useTr } from '../i18n';
+import { useAudio } from '../audio/AudioProvider';
 import { readStored, usePersistentState, writeStored } from '../storage';
 import { PUBLISH_KEY, type PublishWork } from './PublishWizard';
 import { sendToCalculator } from './CostCalculator';
@@ -60,6 +61,12 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
     return m;
   }, [issues]);
   const score = scoreCompleteness(index, 'Property', record);
+  const audio = useAudio();
+  const good = score.score >= 80;
+  useEffect(() => {
+    if (good) audio.moment('listing-good');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [good]);
   const fh = checkFairHousing(String(record.PublicRemarks ?? ''));
   const filledCount = Object.values(record).filter((v) => v !== '' && v != null && !(Array.isArray(v) && !v.length)).length;
 

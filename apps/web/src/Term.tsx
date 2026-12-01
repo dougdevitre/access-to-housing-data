@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useUi } from './i18n';
+import { useAudio } from './audio/AudioProvider';
 
 /** Short plain-language definitions for jargon, in English and Spanish. */
 export const TERMS: Record<string, { en: string; es: string }> = {
@@ -48,6 +49,7 @@ export function Term({ id, children }: { id: keyof typeof TERMS | string; childr
   const tipId = useId();
   const ref = useRef<HTMLSpanElement>(null);
   const def = TERMS[id];
+  const { sfx } = useAudio();
 
   useEffect(() => {
     if (!open) return;
@@ -76,6 +78,7 @@ export function Term({ id, children }: { id: keyof typeof TERMS | string; childr
         aria-describedby={open ? tipId : undefined}
         onClick={(e) => {
           e.preventDefault();
+          if (!open) sfx('tooltip');
           setOpen((o) => !o);
         }}
       >

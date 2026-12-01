@@ -222,6 +222,10 @@ whether an ad is lawful.
 - Feedback: nothing is sent from the site. People can copy their note to send privately or post a public GitHub issue.
 - A 5-person test plan is in [docs/usability-test-kit.md](docs/usability-test-kit.md).
 
+## Audio guide (optional)
+
+Each page can have a short spoken guide in Doug Devitre's cloned voice (made with ElevenLabs, labelled as AI), with live captions, plus quiet sound effects and music. It is off by default and never plays until a visitor taps Listen. Audio is generated ahead of time by a GitHub Action and served as static files; no visitor data goes to ElevenLabs. See [docs/audio.md](docs/audio.md).
+
 ## Roadmap ideas
 
 - Wire the sandbox to a real, licensed feed behind a feature flag (requires an MLS or IDX license)

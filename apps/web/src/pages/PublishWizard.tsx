@@ -7,6 +7,7 @@ import { useTr } from '../i18n';
 import { IssuesEditor, useIssues } from '../IssuesEditor';
 import { PROFILE_EVENT, loadSavedProfile } from '../profile-store';
 import { usePersistentState } from '../storage';
+import { useAudio } from '../audio/AudioProvider';
 import { affordableTemplateRows } from './AffordableKit';
 import { IncomeLimits } from './IncomeLimits';
 
@@ -49,7 +50,18 @@ export function PublishWizard({ index }: { index: SchemaIndex }) {
   }, []);
 
   const STEPS = [tr('Add homes', 'Agregar viviendas'), tr('Fix problems', 'Corregir problemas'), tr('Income limits', 'Límites de ingreso'), tr('Publish', 'Publicar')];
-  const go = (step: number) => setW({ ...w, step });
+  const audio = useAudio();
+  const go = (step: number) => {
+    audio.sfx(step > w.step ? 'step-next' : 'step-back');
+    if (step > w.step && w.step === 1 && mustFix) audio.moment('step2-left');
+    setW({ ...w, step });
+  };
+  useEffect(() => {
+    if (w.step === 0 && w.records.length) audio.moment('step1-loaded');
+    if (w.step === 3) audio.moment('step4-preview');
+    else if (!first.current) audio.moment(`publish-step${w.step + 1}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [w.step, w.records.length]);
 
   // After changing steps, move focus to the step heading so keyboard and screen reader users land in the right place.
   const first = useRef(true);
@@ -184,7 +196,7 @@ export function PublishWizard({ index }: { index: SchemaIndex }) {
         </div>
       )}
 
-      {w.step === 3 && <FinderPublisher records={w.records} fixHref="#/publish" />}
+      {w.step === 3 && <FinderPublisher records={w.records} fixHref="#/publish" onPublished={() => audio.moment('publish-done')} />}
 
       <div className="wizard-nav no-print">
         <button type="button" className="btn ghost" disabled={w.step === 0} onClick={() => go(w.step - 1)}>
@@ -194,7 +206,10 @@ export function PublishWizard({ index }: { index: SchemaIndex }) {
           type="button"
           className="btn link"
           onClick={() => {
-            if (window.confirm(tr('Start over? This clears the homes saved in this browser.', '¿Empezar de nuevo? Esto borra las viviendas guardadas en este navegador.'))) reset();
+            if (window.confirm(tr('Start over? This clears the homes saved in this browser.', '¿Empezar de nuevo? Esto borra las viviendas guardadas en este navegador.'))) {
+              audio.sfx('start-over');
+              reset();
+            }
           }}
         >
           {tr('Start over', 'Empezar de nuevo')}

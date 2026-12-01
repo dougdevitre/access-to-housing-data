@@ -5,6 +5,7 @@ import { loadSavedProfile, sha256Base64 } from './profile-store';
 import { usePersistentState } from './storage';
 import { Term } from './Term';
 import { copyText, download } from './util';
+import { useAudio } from './audio/AudioProvider';
 
 interface Details {
   title: string;
@@ -15,7 +16,8 @@ interface Details {
 }
 
 /** Details form, download/embed, and a live preview of the resident-facing finder page. */
-export function FinderPublisher({ records, before, fixHref = '#/validate' }: { records: DataRecord[]; before?: ReactNode; fixHref?: string }) {
+export function FinderPublisher({ records, before, fixHref = '#/validate', onPublished }: { records: DataRecord[]; before?: ReactNode; fixHref?: string; onPublished?: () => void }) {
+  const audio = useAudio();
   const tr = useTr();
   const ui = useUi();
   const [d, setD] = usePersistentState<Details>('finder-details', () => ({
@@ -56,6 +58,11 @@ export function FinderPublisher({ records, before, fixHref = '#/validate' }: { r
     apply: listings.filter((l) => !l.applyUrl).length,
   };
   const set = (patch: Partial<Details>) => setD({ ...d, ...patch });
+  const hasMissing = listings.length > 0 && (missing.rent > 0 || missing.ami > 0 || missing.apply > 0);
+  useEffect(() => {
+    if (hasMissing) audio.moment('finder-missing');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasMissing]);
   const embed = `<iframe src="https://YOUR-WEBSITE.org/affordable-housing-finder.html" title="${(d.title || fallbackTitle).replace(/"/g, '&quot;')}" style="width:100%;height:1000px;border:0" loading="lazy"></iframe>`;
 
   return (
@@ -99,7 +106,11 @@ export function FinderPublisher({ records, before, fixHref = '#/validate' }: { r
         </label>
 
         <h2 className="panel-title">{tr('Publish', 'Publicar')}</h2>
-        <button type="button" className="btn primary block" disabled={!listings.length} onClick={() => download('affordable-housing-finder.html', html, 'text/html')}>
+        <button type="button" className="btn primary block" disabled={!listings.length} onClick={() => {
+            download('affordable-housing-finder.html', html, 'text/html');
+            audio.sfx('download');
+            onPublished?.();
+          }}>
           {tr('Download your finder page', 'Descargar su página')}
         </button>
         <ol className="steps small">
@@ -120,6 +131,7 @@ export function FinderPublisher({ records, before, fixHref = '#/validate' }: { r
           className="btn block"
           onClick={async () => {
             setCopied(await copyText(embed));
+            audio.sfx('copy');
             setTimeout(() => setCopied(false), 1500);
           }}
         >

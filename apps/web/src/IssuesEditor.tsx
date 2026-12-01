@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAudio } from './audio/AudioProvider';
 import {
   applySafeFixes,
   coerce,
@@ -44,6 +45,8 @@ export function IssuesEditor({ index, resource, records, onChange, textValues, a
   const [history, setHistory] = useState<DataRecord[][]>([]);
 
   const issues = useIssues(index, resource, records, textValues, affordability);
+  const audio = useAudio();
+  const hadIssues = useRef(false);
   const scores = useMemo(() => records.map((r) => scoreCompleteness(index, resource, r)), [index, resource, records]);
 
   const counts = { error: 0, warning: 0, info: 0 };
@@ -51,6 +54,18 @@ export function IssuesEditor({ index, resource, records, onChange, textValues, a
   const shown = severity === 'all' ? issues : issues.filter((i) => i.severity === severity);
   const avg = scores.length ? Math.round(scores.reduce((a, s) => a + s.score, 0) / scores.length) : null;
   const safeCount = issues.filter((i) => records[i.recordIndex] && planFix(index, resource, records[i.recordIndex]!, i)?.safe).length;
+
+  useEffect(() => {
+    const errors = issues.filter((i) => i.severity === 'error').length;
+    if (issues.length) hadIssues.current = true;
+    if (errors) audio.moment('must-fix');
+    else if (!issues.length && hadIssues.current) {
+      audio.sfx('all-clear');
+      audio.moment('all-clear');
+    }
+    if (issues.some((i) => records[i.recordIndex] && planFix(index, resource, records[i.recordIndex]!, i)?.safe === false)) audio.moment('spelling');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [issues]);
 
   const commit = (next: DataRecord[], message: string) => {
     setHistory((h) => [...h.slice(-19), records]);
@@ -60,6 +75,8 @@ export function IssuesEditor({ index, resource, records, onChange, textValues, a
 
   const applyAll = () => {
     const { records: next, applied } = applySafeFixes(index, resource, records, issues);
+    audio.sfx('fix-all');
+    audio.moment('validate-fixed');
     commit(next, tr(`Applied ${applied} fixes. Check the list again for anything left.`, `Se aplicaron ${applied} correcciones. Revise la lista por si queda algo.`));
   };
 
@@ -69,6 +86,7 @@ export function IssuesEditor({ index, resource, records, onChange, textValues, a
     if (!plan) return;
     const next = records.slice();
     next[i.recordIndex] = plan.apply(rec);
+    audio.sfx('fix-one');
     commit(next, `${tr('Row', 'Fila')} ${i.recordIndex + 1}: ${plan.label}.`);
   };
 
@@ -82,6 +100,7 @@ export function IssuesEditor({ index, resource, records, onChange, textValues, a
     if (value === undefined) delete copy[i.field];
     else copy[i.field] = value;
     next[i.recordIndex] = copy;
+    audio.sfx('save');
     commit(next, `${tr('Row', 'Fila')} ${i.recordIndex + 1}: ${tr('updated', 'actualizado')} ${i.field}.`);
   };
 
@@ -89,6 +108,7 @@ export function IssuesEditor({ index, resource, records, onChange, textValues, a
     const prev = history[history.length - 1];
     if (!prev) return;
     setHistory((h) => h.slice(0, -1));
+    audio.sfx('undo');
     onChange(prev);
     setNote(tr('Undid the last change.', 'Se deshizo el último cambio.'));
   };
@@ -141,7 +161,10 @@ export function IssuesEditor({ index, resource, records, onChange, textValues, a
               <option value="json">JSON</option>
             </select>
           </label>
-          <button type="button" className="btn" onClick={() => void downloadTable(`${fileBase}-corrected`, exportRecords(), format)}>
+          <button type="button" className="btn" onClick={() => {
+              audio.sfx('download');
+              void downloadTable(`${fileBase}-corrected`, exportRecords(), format);
+            }}>
             {tr('Download corrected file', 'Descargar archivo corregido')}
           </button>
           <button

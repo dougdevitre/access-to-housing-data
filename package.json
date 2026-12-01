@@ -22,7 +22,9 @@
     "typecheck": "tsc -p packages/core && tsc -p packages/cli --noEmit && tsc -p packages/sandbox --noEmit && tsc -p apps/web --noEmit",
     "sandbox": "node packages/sandbox/dist/server.js",
     "mcp": "node packages/sandbox/dist/mcp.js",
-    "build:vercel": "npm run build && node scripts/vercel-output.mjs"
+    "build:vercel": "npm run build && node scripts/vercel-output.mjs",
+    "audio": "node --env-file-if-exists=.env scripts/audio-build.mjs",
+    "audio:check": "node scripts/audio-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

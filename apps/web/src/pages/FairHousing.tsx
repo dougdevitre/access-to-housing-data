@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useAudio } from '../audio/AudioProvider';
 import { CATEGORY_LABELS, CATEGORY_LABELS_ES, FAIR_HOUSING_SOURCES, checkFairHousing, type FairHousingFinding } from '@access-to-housing-data/core';
 import { useTr, useUi } from '../i18n';
 import { Term } from '../Term';
@@ -17,6 +18,21 @@ export function FairHousing() {
   const [text, setText] = useState('');
   const result = useMemo(() => checkFairHousing(text, ui), [text, ui]);
   const cats = ui === 'es' ? CATEGORY_LABELS_ES : CATEGORY_LABELS;
+  const audio = useAudio();
+  useEffect(() => {
+    if (text.trim().length < 20) return;
+    const t = setTimeout(() => {
+      if (result.likely) {
+        audio.sfx('fh-flag');
+        audio.moment('fh-likely');
+      } else if (!result.findings.length) {
+        audio.sfx('fh-clear');
+        audio.moment('fh-clear');
+      }
+    }, 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
   const srcLabel = (src: keyof typeof FAIR_HOUSING_SOURCES) => (src === 'hud-1995' ? tr('HUD guidance', 'Guía de HUD') : src === 'hud-source-of-income' ? tr('HUD source-of-income map', 'Mapa de HUD sobre fuente de ingresos') : tr('Industry practice', 'Práctica de la industria'));
 
   return (

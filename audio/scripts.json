@@ -1,0 +1,774 @@
+{
+  "_readme": "Narration scripts. 'text' is the transcript shown on screen; 'performance' (optional) is what is sent to ElevenLabs, with delivery tags. Spanish stays approved:false until a native speaker reviews it. Run `npm run audio:check -- --stamp` after re-reading a script against its page guide.",
+  "voices": {
+    "en": "ELEVENLABS_VOICE_ID_EN",
+    "es": "ELEVENLABS_VOICE_ID_ES"
+  },
+  "settings": {
+    "model": "eleven_v4",
+    "fallbackModel": "eleven_multilingual_v2",
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "speed": 0.95
+  },
+  "scripts": [
+    {
+      "id": "vo_home",
+      "lang": "en",
+      "guide": "home",
+      "trigger": "listen",
+      "text": "Welcome. These are free tools for housing data, and you don't need an account. Your files never leave your computer. Type what you want to do in the box, like \"income limits\" or \"fix my spreadsheet\", or pick one of the buttons under it. Each tool has a short guide at the top. Tap Listen on any page and I'll walk you through it.",
+      "approved": true,
+      "performance": "[warmly] Welcome. These are free tools for housing data… and you don't need an account. Your files never leave your computer. Type what you want to do in the box, like \"income limits\" or \"fix my spreadsheet\", or pick one of the buttons under it. Each tool has a short guide at the top. Tap Listen on any page and I'll walk you through it."
+    },
+    {
+      "id": "vo_home",
+      "lang": "es",
+      "guide": "home",
+      "trigger": "listen",
+      "text": "Bienvenido. Estas son herramientas gratuitas de datos de vivienda, y no necesita una cuenta. Sus archivos nunca salen de su computadora. Escriba lo que quiere hacer en el cuadro, como \"límites de ingreso\" o \"corregir mi hoja\", o elija uno de los botones de abajo. Cada herramienta tiene una guía corta arriba. Toque Escuchar en cualquier página y le explico.",
+      "approved": false,
+      "guideHash": "fe44a8cccd89edae"
+    },
+    {
+      "id": "vo_sound-on",
+      "lang": "en",
+      "guide": null,
+      "trigger": "sound-first-on",
+      "text": "Sound is on. Tap Listen on any page for a short guide. You can turn sound off from the Sound button at the top.",
+      "approved": true
+    },
+    {
+      "id": "vo_sound-on",
+      "lang": "es",
+      "guide": null,
+      "trigger": "sound-first-on",
+      "text": "El sonido está encendido. Toque Escuchar en cualquier página para una guía corta. Puede apagar el sonido con el botón Sonido de arriba.",
+      "approved": false
+    },
+    {
+      "id": "vo_publish",
+      "lang": "en",
+      "guide": "publish",
+      "trigger": "listen",
+      "text": "This is the easiest way to put your affordable homes on your website. There are four steps: add your homes, fix any problems, add your area's income limits, and publish. Your progress is saved in this browser, so you can stop and come back. Not ready with your own list? Tap \"Try an example\" to see how it works.",
+      "approved": true,
+      "guideHash": "e653354fc3bdec9c"
+    },
+    {
+      "id": "vo_publish",
+      "lang": "es",
+      "guide": "publish",
+      "trigger": "listen",
+      "text": "Esta es la forma más fácil de poner sus viviendas asequibles en su sitio web. Son cuatro pasos: agregar sus viviendas, corregir problemas, agregar los límites de ingreso de su área y publicar. Su avance se guarda en este navegador, así que puede parar y volver. ¿Aún no tiene su lista? Toque \"Probar un ejemplo\" para ver cómo funciona.",
+      "approved": false,
+      "guideHash": "5374069d76175a4e"
+    },
+    {
+      "id": "vo_publish-step1",
+      "lang": "en",
+      "guide": null,
+      "trigger": "wizard-step-1",
+      "text": "Step one: add your homes. Upload your spreadsheet, start from the Excel template, or add homes one at a time with the form. When you see how many homes are ready, tap Next.",
+      "approved": true
+    },
+    {
+      "id": "vo_publish-step1",
+      "lang": "es",
+      "guide": null,
+      "trigger": "wizard-step-1",
+      "text": "Paso uno: agregue sus viviendas. Suba su hoja de cálculo, empiece con la plantilla de Excel o agregue viviendas una por una con el formulario. Cuando vea cuántas viviendas están listas, toque Siguiente.",
+      "approved": false
+    },
+    {
+      "id": "vo_publish-step2",
+      "lang": "en",
+      "guide": null,
+      "trigger": "wizard-step-2",
+      "text": "Step two: fix problems. Tap \"Apply safe fixes\" to clean up capital letters, number formats and column names. For anything else, type the right value and tap Save. \"Must fix\" items need to be fixed before you publish.",
+      "approved": true
+    },
+    {
+      "id": "vo_publish-step2",
+      "lang": "es",
+      "guide": null,
+      "trigger": "wizard-step-2",
+      "text": "Paso dos: corrija problemas. Toque \"Aplicar correcciones seguras\" para arreglar mayúsculas, formatos de números y nombres de columnas. Para lo demás, escriba el valor correcto y toque Guardar. Lo marcado como \"Debe corregirse\" se corrige antes de publicar.",
+      "approved": false
+    },
+    {
+      "id": "vo_publish-step3",
+      "lang": "en",
+      "guide": null,
+      "trigger": "wizard-step-3",
+      "text": "Step three, which is optional: income limits. Copy the fifty percent row from HUD's table for your area, then tap \"Save for the finder\". Residents can then check if they may qualify. If you don't have the numbers yet, tap \"Skip and continue\".",
+      "approved": true
+    },
+    {
+      "id": "vo_publish-step3",
+      "lang": "es",
+      "guide": null,
+      "trigger": "wizard-step-3",
+      "text": "Paso tres, que es opcional: límites de ingreso. Copie la fila del cincuenta por ciento de la tabla de HUD para su área y toque \"Guardar para el buscador\". Así los residentes pueden ver si podrían calificar. Si aún no tiene los números, toque \"Omitir y continuar\".",
+      "approved": false
+    },
+    {
+      "id": "vo_publish-step4",
+      "lang": "en",
+      "guide": null,
+      "trigger": "wizard-step-4",
+      "text": "Last step: publish. Add your organization's name and a contact, and choose English or Spanish. The preview shows exactly what residents will see. Tap \"Download your finder page\" and put that file on your website.",
+      "approved": true
+    },
+    {
+      "id": "vo_publish-step4",
+      "lang": "es",
+      "guide": null,
+      "trigger": "wizard-step-4",
+      "text": "Último paso: publicar. Agregue el nombre de su organización y un contacto, y elija inglés o español. La vista previa muestra exactamente lo que verán los residentes. Toque \"Descargar su página\" y ponga ese archivo en su sitio web.",
+      "approved": false
+    },
+    {
+      "id": "vo_publish-done",
+      "lang": "en",
+      "guide": null,
+      "trigger": "finder-downloaded",
+      "text": "Your finder page is ready. Upload it to your website, and come back any time to update your homes.",
+      "approved": true,
+      "performance": "[pleased] Your finder page is ready. Upload it to your website, and come back any time to update your homes."
+    },
+    {
+      "id": "vo_publish-done",
+      "lang": "es",
+      "guide": null,
+      "trigger": "finder-downloaded",
+      "text": "Su página está lista. Súbala a su sitio web y vuelva cuando quiera para actualizar sus viviendas.",
+      "approved": false
+    },
+    {
+      "id": "vo_finder",
+      "lang": "en",
+      "guide": "finder",
+      "trigger": "listen",
+      "text": "This tool turns your list of affordable homes into one web page. Residents can filter by rent, bedrooms, vouchers and accessibility, and see if they may qualify. Add your homes, check the preview, then download the page and put it on your website. Nothing residents type is saved or sent anywhere.",
+      "approved": true,
+      "guideHash": "3c04aa6ef8794c4a"
+    },
+    {
+      "id": "vo_finder",
+      "lang": "es",
+      "guide": "finder",
+      "trigger": "listen",
+      "text": "Esta herramienta convierte su lista de viviendas asequibles en una página web. Los residentes pueden filtrar por renta, recámaras, vales y accesibilidad, y ver si podrían calificar. Agregue sus viviendas, revise la vista previa, descargue la página y póngala en su sitio web. Nada de lo que escriben los residentes se guarda ni se envía.",
+      "approved": false,
+      "guideHash": "6bb296dd1d76a967"
+    },
+    {
+      "id": "vo_income",
+      "lang": "en",
+      "guide": "income",
+      "trigger": "listen",
+      "text": "This page turns HUD's income limits into clear tables. Copy the fifty percent row for your county from HUD's website. You'll see income limits at thirty, fifty, sixty and eighty percent of area median income, and the highest rent for each apartment size. To check a household, enter how many people live there and their yearly income. These are estimates, so always confirm with the program.",
+      "approved": true,
+      "stepAnchors": [
+        "Copy the fifty",
+        "To check a household"
+      ],
+      "guideHash": "6b375b7fe55238c0"
+    },
+    {
+      "id": "vo_income",
+      "lang": "es",
+      "guide": "income",
+      "trigger": "listen",
+      "text": "Esta página convierte los límites de ingreso de HUD en tablas claras. Copie la fila del cincuenta por ciento de su condado del sitio de HUD. Verá los límites de ingreso al treinta, cincuenta, sesenta y ochenta por ciento del ingreso medio del área, y la renta máxima por tamaño de vivienda. Para revisar un hogar, ingrese cuántas personas viven ahí y su ingreso anual. Son estimados, así que confirme siempre con el programa.",
+      "approved": false,
+      "guideHash": "55008c5976c5f49e"
+    },
+    {
+      "id": "vo_costs",
+      "lang": "en",
+      "guide": "costs",
+      "trigger": "listen",
+      "text": "This calculator shows what a home really costs each month. Choose renting or buying. Enter the rent or price, the utilities, and any fees. Then enter the household's yearly income before taxes. If housing takes more than thirty percent of income, HUD calls that cost-burdened. You can print the result for a client, or copy a link with the same numbers.",
+      "approved": true,
+      "performance": "[gently] This calculator shows what a home really costs each month. Choose renting or buying. Enter the rent or price, the utilities, and any fees. Then enter the household's yearly income before taxes. If housing takes more than thirty percent of income, H-U-D calls that cost-burdened. You can print the result for a client, or copy a link with the same numbers.",
+      "stepAnchors": [
+        "Choose renting",
+        "Enter the rent",
+        "Then enter the household",
+        "If housing takes"
+      ],
+      "guideHash": "e77c9613d7240690"
+    },
+    {
+      "id": "vo_costs",
+      "lang": "es",
+      "guide": "costs",
+      "trigger": "listen",
+      "text": "Esta calculadora muestra lo que realmente cuesta una vivienda cada mes. Elija rentar o comprar. Ingrese la renta o el precio, los servicios y las cuotas. Luego ingrese el ingreso anual del hogar antes de impuestos. Si la vivienda se lleva más del treinta por ciento del ingreso, HUD lo llama carga de costo. Puede imprimir el resultado para un cliente o copiar un enlace con los mismos números.",
+      "approved": false,
+      "guideHash": "8df447f85e5f3abd"
+    },
+    {
+      "id": "vo_affordable",
+      "lang": "en",
+      "guide": "affordable",
+      "trigger": "listen",
+      "text": "This kit helps you share affordable homes in a standard format. For one home, use the listing form with the affordable switch turned on. For many homes, download the Excel template, fill it in, and check it here. If you're new, the guided version is the fastest way to start.",
+      "approved": true,
+      "guideHash": "e67ee5f6a1522fda"
+    },
+    {
+      "id": "vo_affordable",
+      "lang": "es",
+      "guide": "affordable",
+      "trigger": "listen",
+      "text": "Este kit le ayuda a compartir viviendas asequibles en un formato estándar. Para una vivienda, use el formulario de anuncio con la opción de vivienda asequible activada. Para muchas, descargue la plantilla de Excel, llénela y revísela aquí. Si es nuevo, la versión guiada es la forma más rápida de empezar.",
+      "approved": false,
+      "guideHash": "122b8f77b3bd76a0"
+    },
+    {
+      "id": "vo_listing",
+      "lang": "en",
+      "guide": "listing",
+      "trigger": "listen",
+      "text": "Fill in a listing one step at a time. Pick the property type first, and the form shows only the fields that apply. Start with the key details: price, address, bedrooms, baths and description. The score on the right tells you what's still missing. Your draft is saved in this browser.",
+      "approved": true,
+      "stepAnchors": [
+        "Pick the property type",
+        "Start with the key details",
+        "The score on the right",
+        "Your draft"
+      ],
+      "guideHash": "378e105e9442003d"
+    },
+    {
+      "id": "vo_listing",
+      "lang": "es",
+      "guide": "listing",
+      "trigger": "listen",
+      "text": "Llene un anuncio paso a paso. Elija primero el tipo de propiedad y el formulario mostrará solo los campos que aplican. Empiece con los datos clave: precio, dirección, recámaras, baños y descripción. La puntuación a la derecha le dice qué falta. Su borrador se guarda en este navegador.",
+      "approved": false,
+      "guideHash": "e89b6784acfeaa6d"
+    },
+    {
+      "id": "vo_fair-housing",
+      "lang": "en",
+      "guide": "fair-housing",
+      "trigger": "listen",
+      "text": "Paste a listing description or ad, and this check highlights words that could suggest you prefer, or exclude, certain kinds of people. Red means a likely issue. Yellow means review it in context. Each one comes with a suggestion. A rule of thumb: describe the home, not who should live there. This is educational, not legal advice.",
+      "approved": true,
+      "performance": "Paste a listing description or ad, and this check highlights words that could suggest you prefer, or exclude, certain kinds of people. Red means a likely issue. Yellow means review it in context. Each one comes with a suggestion… A rule of thumb: describe the home, not who should live there. This is educational, not legal advice.",
+      "stepAnchors": [
+        "Paste a listing",
+        "Red means",
+        "Each one comes"
+      ],
+      "guideHash": "bde745605db72431"
+    },
+    {
+      "id": "vo_fair-housing",
+      "lang": "es",
+      "guide": "fair-housing",
+      "trigger": "listen",
+      "text": "Pegue la descripción de un anuncio y esta revisión resalta palabras que podrían sugerir que prefiere, o excluye, a cierto tipo de personas. Rojo significa un probable problema. Amarillo significa revisarlo en contexto. Cada uno trae una sugerencia. Una regla práctica: describa la vivienda, no a quién debería vivir ahí. Esto es educativo, no es asesoría legal.",
+      "approved": false,
+      "guideHash": "82191f4e6ed032ae"
+    },
+    {
+      "id": "vo_study",
+      "lang": "en",
+      "guide": "study",
+      "trigger": "listen",
+      "text": "Practice the standard names for listing information. Answer each question and you'll see right away why the answer is correct. Tap \"New quiz\" for more questions.",
+      "approved": true,
+      "guideHash": "51392cf9a3d06bf2"
+    },
+    {
+      "id": "vo_study",
+      "lang": "es",
+      "guide": "study",
+      "trigger": "listen",
+      "text": "Practique los nombres estándar de la información de un anuncio. Responda cada pregunta y verá de inmediato por qué la respuesta es correcta. Toque \"Nuevo cuestionario\" para más preguntas.",
+      "approved": false,
+      "guideHash": "387b853154d1b2fb"
+    },
+    {
+      "id": "vo_validate",
+      "lang": "en",
+      "guide": "validate",
+      "trigger": "listen",
+      "text": "Upload a spreadsheet of listings in Excel, CSV or JSON. You'll see every problem, labelled Must fix, Should fix, or For your information. Tap \"Apply safe fixes\" for the easy ones, or type a new value right in the list. Then download the corrected file. Your file never leaves your computer.",
+      "approved": true,
+      "stepAnchors": [
+        "Upload a spreadsheet",
+        "Tap \"Apply safe fixes\"",
+        "Then download"
+      ],
+      "guideHash": "44f6e9c0a90cde9f"
+    },
+    {
+      "id": "vo_validate",
+      "lang": "es",
+      "guide": "validate",
+      "trigger": "listen",
+      "text": "Suba una hoja de cálculo de viviendas en Excel, CSV o JSON. Verá cada problema, marcado como Debe corregirse, Conviene corregir o Aviso. Toque \"Aplicar correcciones seguras\" para los fáciles, o escriba un valor nuevo en la lista. Luego descargue el archivo corregido. Su archivo nunca sale de su computadora.",
+      "approved": false,
+      "guideHash": "659920c0aefeaf26"
+    },
+    {
+      "id": "vo_validate-fixed",
+      "lang": "en",
+      "guide": null,
+      "trigger": "fixes-applied",
+      "text": "Done. The safe fixes are applied. Check the list for anything that's left.",
+      "approved": true
+    },
+    {
+      "id": "vo_validate-fixed",
+      "lang": "es",
+      "guide": null,
+      "trigger": "fixes-applied",
+      "text": "Listo. Se aplicaron las correcciones seguras. Revise la lista por si queda algo.",
+      "approved": false
+    },
+    {
+      "id": "vo_map",
+      "lang": "en",
+      "guide": "map",
+      "trigger": "listen",
+      "text": "Your spreadsheet might say \"Beds\" and \"Zip\". The standard says \"Bedrooms Total\" and \"Postal Code\". Upload your file and this tool matches the columns for you. Check each match, change any that are wrong, then download the converted file.",
+      "approved": true,
+      "stepAnchors": [
+        "Upload your file",
+        "Check each match",
+        "then download"
+      ],
+      "guideHash": "f9c3c697dc73df88"
+    },
+    {
+      "id": "vo_map",
+      "lang": "es",
+      "guide": "map",
+      "trigger": "listen",
+      "text": "Su hoja puede decir \"Beds\" y \"Zip\". El estándar dice \"BedroomsTotal\" y \"PostalCode\". Suba su archivo y esta herramienta empareja las columnas por usted. Revise cada emparejamiento, cambie los que no sean correctos y descargue el archivo convertido.",
+      "approved": false,
+      "guideHash": "fb48aa1ccf7a561c"
+    },
+    {
+      "id": "vo_explore",
+      "lang": "en",
+      "guide": "explore",
+      "trigger": "listen",
+      "text": "This is a dictionary of every piece of listing information. Choose a category, search for a word like \"bedroom\", and select a field to see what it means and which choices are allowed.",
+      "approved": true,
+      "guideHash": "0b82d174e51f608e"
+    },
+    {
+      "id": "vo_explore",
+      "lang": "es",
+      "guide": "explore",
+      "trigger": "listen",
+      "text": "Este es un diccionario de cada dato de un anuncio. Elija una categoría, busque una palabra como \"bedroom\" y seleccione un campo para ver qué significa y qué opciones se permiten.",
+      "approved": false,
+      "guideHash": "aee60d8a779d5f50"
+    },
+    {
+      "id": "vo_changes",
+      "lang": "en",
+      "guide": "changes",
+      "trigger": "listen",
+      "text": "See which fields and choices were added or changed in the latest version of the standard. Filter by category or year, then export the list.",
+      "approved": true,
+      "guideHash": "8adc0ada63703d46"
+    },
+    {
+      "id": "vo_changes",
+      "lang": "es",
+      "guide": "changes",
+      "trigger": "listen",
+      "text": "Vea qué campos y opciones se agregaron o cambiaron en la última versión del estándar. Filtre por categoría o año y luego exporte la lista.",
+      "approved": false,
+      "guideHash": "801d8be56c913703"
+    },
+    {
+      "id": "vo_mock",
+      "lang": "en",
+      "guide": "mock",
+      "trigger": "listen",
+      "text": "Create realistic but completely made-up listings for testing and training. Choose what to create and how many, then download the file.",
+      "approved": true,
+      "guideHash": "4054c8a2bab2d254"
+    },
+    {
+      "id": "vo_mock",
+      "lang": "es",
+      "guide": "mock",
+      "trigger": "listen",
+      "text": "Cree viviendas realistas pero completamente inventadas para pruebas y capacitación. Elija qué crear y cuántas, y luego descargue el archivo.",
+      "approved": false,
+      "guideHash": "9e7eb2b91dd92817"
+    },
+    {
+      "id": "vo_codegen",
+      "lang": "en",
+      "guide": "codegen",
+      "trigger": "listen",
+      "text": "This page is for software developers. Choose an output format and the categories you need, then copy or download the code.",
+      "approved": true,
+      "guideHash": "7e7a9ae1e1c5b1cd"
+    },
+    {
+      "id": "vo_codegen",
+      "lang": "es",
+      "guide": "codegen",
+      "trigger": "listen",
+      "text": "Esta página es para desarrolladores de software. Elija un formato de salida y las categorías que necesita, y luego copie o descargue el código.",
+      "approved": false,
+      "guideHash": "51de47cde4884599"
+    },
+    {
+      "id": "vo_feedback",
+      "lang": "en",
+      "guide": null,
+      "trigger": "feedback-open",
+      "text": "Tell us what was confusing. Please leave out names, addresses and incomes. Nothing is sent until you choose an option.",
+      "approved": true
+    },
+    {
+      "id": "vo_feedback",
+      "lang": "es",
+      "guide": null,
+      "trigger": "feedback-open",
+      "text": "Díganos qué fue confuso. Por favor no incluya nombres, direcciones ni ingresos. No se envía nada hasta que elija una opción.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-first-tip",
+      "lang": "en",
+      "guide": null,
+      "trigger": "second-page-with-sound",
+      "text": "Tip: tap the question marks next to words for a quick definition.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-first-tip",
+      "lang": "es",
+      "guide": null,
+      "trigger": "second-page-with-sound",
+      "text": "Consejo: toque los signos de interrogación junto a las palabras para ver una definición rápida.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-search-none",
+      "lang": "en",
+      "guide": null,
+      "trigger": "home-search-empty",
+      "text": "Try another word, or pick a tool below.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-search-none",
+      "lang": "es",
+      "guide": null,
+      "trigger": "home-search-empty",
+      "text": "Pruebe otra palabra o elija una herramienta abajo.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-file-error",
+      "lang": "en",
+      "guide": null,
+      "trigger": "file-unreadable",
+      "text": "That file couldn't be opened. Try saving it as Excel or CSV.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-file-error",
+      "lang": "es",
+      "guide": null,
+      "trigger": "file-unreadable",
+      "text": "No se pudo abrir ese archivo. Intente guardarlo como Excel o CSV.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-must-fix",
+      "lang": "en",
+      "guide": null,
+      "trigger": "first-must-fix",
+      "text": "Red labels will stop an import. Try \"Apply safe fixes\" first.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-must-fix",
+      "lang": "es",
+      "guide": null,
+      "trigger": "first-must-fix",
+      "text": "Las etiquetas rojas detendrán una importación. Pruebe primero \"Aplicar correcciones seguras\".",
+      "approved": false
+    },
+    {
+      "id": "vo_m-spelling",
+      "lang": "en",
+      "guide": null,
+      "trigger": "first-spelling-guess",
+      "text": "Spelling guesses need your OK. Check it, then tap the button.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-spelling",
+      "lang": "es",
+      "guide": null,
+      "trigger": "first-spelling-guess",
+      "text": "Las correcciones de ortografía necesitan su aprobación. Revísela y toque el botón.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-all-clear",
+      "lang": "en",
+      "guide": null,
+      "trigger": "issues-zero",
+      "text": "All clear. Download your corrected file.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-all-clear",
+      "lang": "es",
+      "guide": null,
+      "trigger": "issues-zero",
+      "text": "Todo listo. Descargue su archivo corregido.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-map-guess",
+      "lang": "en",
+      "guide": null,
+      "trigger": "best-guess-match",
+      "text": "Check the matches marked \"Best guess\" before you download.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-map-guess",
+      "lang": "es",
+      "guide": null,
+      "trigger": "best-guess-match",
+      "text": "Revise los emparejamientos marcados como aproximados antes de descargar.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-step1-loaded",
+      "lang": "en",
+      "guide": null,
+      "trigger": "wizard-homes-added",
+      "text": "Your homes are in. Tap Next to check them.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-step1-loaded",
+      "lang": "es",
+      "guide": null,
+      "trigger": "wizard-homes-added",
+      "text": "Sus viviendas están cargadas. Toque Siguiente para revisarlas.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-step2-left",
+      "lang": "en",
+      "guide": null,
+      "trigger": "wizard-next-with-must-fix",
+      "text": "A few problems still need fixing before you publish.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-step2-left",
+      "lang": "es",
+      "guide": null,
+      "trigger": "wizard-next-with-must-fix",
+      "text": "Todavía hay algunos problemas que corregir antes de publicar.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-step3-saved",
+      "lang": "en",
+      "guide": null,
+      "trigger": "income-limits-saved",
+      "text": "Saved. Residents can now check if they may qualify.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-step3-saved",
+      "lang": "es",
+      "guide": null,
+      "trigger": "income-limits-saved",
+      "text": "Guardado. Ahora los residentes pueden ver si podrían calificar.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-step4-preview",
+      "lang": "en",
+      "guide": null,
+      "trigger": "finder-preview-shown",
+      "text": "This preview is exactly what residents will see.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-step4-preview",
+      "lang": "es",
+      "guide": null,
+      "trigger": "finder-preview-shown",
+      "text": "Esta vista previa es exactamente lo que verán los residentes.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-finder-missing",
+      "lang": "en",
+      "guide": null,
+      "trigger": "finder-missing-details",
+      "text": "Some homes are missing rent or a way to apply. Fixing those helps residents most.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-finder-missing",
+      "lang": "es",
+      "guide": null,
+      "trigger": "finder-missing-details",
+      "text": "A algunas viviendas les falta la renta o una forma de solicitar. Corregir eso es lo que más ayuda a los residentes.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-costs-within",
+      "lang": "en",
+      "guide": null,
+      "trigger": "calc-under-30",
+      "text": "This is within the thirty percent guideline.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-costs-within",
+      "lang": "es",
+      "guide": null,
+      "trigger": "calc-under-30",
+      "text": "Esto está dentro de la guía del treinta por ciento.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-costs-over",
+      "lang": "en",
+      "guide": null,
+      "trigger": "calc-over-30",
+      "text": "This is above thirty percent. The table shows the most this household can spend to stay at thirty percent.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-costs-over",
+      "lang": "es",
+      "guide": null,
+      "trigger": "calc-over-30",
+      "text": "Esto está por encima del treinta por ciento. La tabla muestra lo máximo que este hogar puede gastar para quedarse en el treinta por ciento.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-costs-link",
+      "lang": "en",
+      "guide": null,
+      "trigger": "calc-link-copied",
+      "text": "The link includes the numbers you typed. Share it only with the person it's for.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-costs-link",
+      "lang": "es",
+      "guide": null,
+      "trigger": "calc-link-copied",
+      "text": "El enlace incluye los números que escribió. Compártalo solo con la persona interesada.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-income-ready",
+      "lang": "en",
+      "guide": null,
+      "trigger": "income-tables-ready",
+      "text": "Your tables are ready. Save them for the finder, or download them.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-income-ready",
+      "lang": "es",
+      "guide": null,
+      "trigger": "income-tables-ready",
+      "text": "Sus tablas están listas. Guárdelas para el buscador o descárguelas.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-income-check",
+      "lang": "en",
+      "guide": null,
+      "trigger": "household-checked",
+      "text": "This is an estimate. Always confirm with the program.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-income-check",
+      "lang": "es",
+      "guide": null,
+      "trigger": "household-checked",
+      "text": "Esto es un estimado. Confirme siempre con el programa.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-fh-likely",
+      "lang": "en",
+      "guide": null,
+      "trigger": "fh-first-likely",
+      "text": "Red highlights are likely issues. Each one has a suggestion.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-fh-likely",
+      "lang": "es",
+      "guide": null,
+      "trigger": "fh-first-likely",
+      "text": "Lo resaltado en rojo son probables problemas. Cada uno tiene una sugerencia.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-fh-clear",
+      "lang": "en",
+      "guide": null,
+      "trigger": "fh-none",
+      "text": "No flags. Still read it once more with the context in mind.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-fh-clear",
+      "lang": "es",
+      "guide": null,
+      "trigger": "fh-none",
+      "text": "No se marcó nada. Aun así, léalo una vez más pensando en el contexto.",
+      "approved": false
+    },
+    {
+      "id": "vo_m-listing-good",
+      "lang": "en",
+      "guide": null,
+      "trigger": "listing-score-80",
+      "text": "Your listing is in good shape. Check what's still missing on the right.",
+      "approved": true
+    },
+    {
+      "id": "vo_m-listing-good",
+      "lang": "es",
+      "guide": null,
+      "trigger": "listing-score-80",
+      "text": "Su anuncio va muy bien. Revise lo que aún falta a la derecha.",
+      "approved": false
+    }
+  ],
+  "voiceDefaults": {
+    "en": "2ydcbtd5sJZRYFMNgMVZ",
+    "es": null
+  },
+  "_voiceNote": "voiceDefaults is used when the ELEVENLABS_VOICE_ID_* variable is not set. A voice ID is not a secret: it only works with the account's API key. Spanish has no default until the Spanish voice decision is made."
+}

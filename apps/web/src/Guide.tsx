@@ -3,6 +3,8 @@ import type { ToolId } from './guides';
 import { guideFor } from './guides-es';
 import { useTr, useUi } from './i18n';
 import { readStored, writeStored } from './storage';
+import { useAudio } from './audio/AudioProvider';
+import { ListenButton, useSpokenStep } from './audio/SoundControls';
 
 const KEY = 'guide-collapsed';
 
@@ -11,6 +13,14 @@ export function Guide({ id }: { id: ToolId }) {
   const ui = useUi();
   const tr = useTr();
   const g = guideFor(id, ui);
+  const audio = useAudio();
+  const spoken = useSpokenStep(id);
+  const entry = audio.guideEntry(id);
+  const playingThis = !!entry && audio.now?.entry.id === entry.id;
+  const jump = (i: number) => {
+    const cue = entry?.cues?.find((c) => c.step === i);
+    if (cue) audio.seek(cue.start);
+  };
   const [open, setOpen] = useState(() => !(readStored<string[]>(KEY) ?? []).includes(id));
   const narrow = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1000px)').matches;
 
@@ -31,6 +41,7 @@ export function Guide({ id }: { id: ToolId }) {
             {g.title}
           </h1>
           <p className="guide-lead">{g.oneLiner}</p>
+          <ListenButton page={id} />
         </div>
         <div className="row no-print">
           <button type="button" className="btn link" onClick={() => window.print()}>
@@ -47,7 +58,14 @@ export function Guide({ id }: { id: ToolId }) {
             <h2 className="guide-sub">{tr('How to use it', 'Cómo usarlo')}</h2>
             <ol className="steps">
               {g.steps.map((s, i) => (
-                <li key={i}>{s}</li>
+                <li key={i} className={spoken === i ? 'spoken' : undefined} aria-current={spoken === i ? 'step' : undefined}>
+                  {s}
+                  {playingThis && entry?.cues?.some((c) => c.step === i) && (
+                    <button type="button" className="btn link step-jump" onClick={() => jump(i)} aria-label={`${tr('Play from step', 'Reproducir desde el paso')} ${i + 1}`}>
+                      ▶
+                    </button>
+                  )}
+                </li>
               ))}
             </ol>
             {g.example && <p className="small muted">{g.example}</p>}

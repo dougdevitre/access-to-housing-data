@@ -1,0 +1,198 @@
+{
+  "_readme": "Prompts for music and sound effects. Music: the build creates a composition plan from the prompt (free), saves it to audio/plans/, and composes from it; edit the saved plan to re-score. Effects: SFX v3, prompt_influence 0.7.",
+  "style": "warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+  "sfxModel": "eleven_text_to_sound_v3",
+  "musicModel": "music_v2_5",
+  "sfx": [
+    {
+      "id": "sfx_sound-on",
+      "prompt": "Soft rising two-note marimba chime, D then A, like a gentle doorbell, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.6
+    },
+    {
+      "id": "sfx_sound-off",
+      "prompt": "Soft falling two-note marimba chime, A then D, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.5
+    },
+    {
+      "id": "sfx_menu-open",
+      "prompt": "Light paper slide, quiet, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.2
+    },
+    {
+      "id": "sfx_menu-close",
+      "prompt": "Short low paper slide, quiet, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.15
+    },
+    {
+      "id": "sfx_page",
+      "prompt": "Very soft single page turn, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.3
+    },
+    {
+      "id": "sfx_example",
+      "prompt": "Gentle short marimba sparkle, three quick soft notes, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.5
+    },
+    {
+      "id": "sfx_search-results",
+      "prompt": "Soft wooden tick, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.15
+    },
+    {
+      "id": "sfx_search-none",
+      "prompt": "Muted low wooden tick, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.2
+    },
+    {
+      "id": "sfx_tooltip",
+      "prompt": "Tiny soft pop, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.1
+    },
+    {
+      "id": "sfx_file-hover",
+      "prompt": "Airy soft whoosh in, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.3
+    },
+    {
+      "id": "sfx_file-loaded",
+      "prompt": "Warm wooden knock followed by a quiet single marimba note, something arrived safely, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.6
+    },
+    {
+      "id": "sfx_file-error",
+      "prompt": "Low soft muted thud, like a book set down gently, not a buzzer, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.4
+    },
+    {
+      "id": "sfx_fix-one",
+      "prompt": "Short soft felt click into place, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.25
+    },
+    {
+      "id": "sfx_fix-all",
+      "prompt": "Three quick ascending soft felt clicks, like pieces snapping into place, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.8
+    },
+    {
+      "id": "sfx_all-clear",
+      "prompt": "Soft major-chord bell, D major, gentle decay, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 1.0
+    },
+    {
+      "id": "sfx_undo",
+      "prompt": "Short soft reverse swish, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.3
+    },
+    {
+      "id": "sfx_save",
+      "prompt": "Soft confirm tick with a tiny marimba note, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.3
+    },
+    {
+      "id": "sfx_step-next",
+      "prompt": "Soft forward swipe, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.3
+    },
+    {
+      "id": "sfx_step-back",
+      "prompt": "Soft backward swipe, lower pitch, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.3
+    },
+    {
+      "id": "sfx_step-done",
+      "prompt": "Light check tick with a high soft marimba note, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.4
+    },
+    {
+      "id": "sfx_download",
+      "prompt": "Soft object dropping into a wicker basket, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.5
+    },
+    {
+      "id": "sfx_copy",
+      "prompt": "Quiet paper snap, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.2
+    },
+    {
+      "id": "sfx_print",
+      "prompt": "Gentle quiet printer paper feed, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.6
+    },
+    {
+      "id": "sfx_start-over",
+      "prompt": "Soft eraser sweep on paper, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.5
+    },
+    {
+      "id": "sfx_fh-flag",
+      "prompt": "Two calm low marimba notes, A then F sharp, slow, a gentle take a look, not an alarm, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.5
+    },
+    {
+      "id": "sfx_fh-clear",
+      "prompt": "Single soft high marimba note, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.4
+    },
+    {
+      "id": "sfx_calc-within",
+      "prompt": "Warm single soft bell, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.5
+    },
+    {
+      "id": "sfx_calc-over",
+      "prompt": "Single neutral soft wooden marimba note D, informative not negative, warm, calm, minimal, acoustic, soft attack, no harsh high frequencies, clean ending",
+      "seconds": 0.4
+    }
+  ],
+  "music": [
+    {
+      "id": "mus_home-bed",
+      "lengthMs": 45000,
+      "prompt": "Gentle instrumental bed for a community website welcome. Opens with a soft marimba motif D, F sharp, A. Felt piano and nylon-string guitar, D major, 80 BPM, hopeful but understated, sparse arrangement with no lead melody, sits under a speaking voice, no drums, no vocals, ends with a soft resolved fade.",
+      "negative": [
+        "vocals",
+        "drums",
+        "risers",
+        "bright synths",
+        "dense arrangement"
+      ]
+    },
+    {
+      "id": "mus_publish-bed",
+      "lengthMs": 30000,
+      "prompt": "Light steady instrumental for a step-by-step guide. Soft marimba pulse and warm pad, D major, 90 BPM, quietly encouraging forward motion, sparse, leaves room for narration, no drums, no vocals, settles at the end.",
+      "negative": [
+        "vocals",
+        "drums",
+        "risers",
+        "bright synths",
+        "dense arrangement"
+      ]
+    },
+    {
+      "id": "mus_study-bed",
+      "lengthMs": 60000,
+      "prompt": "Focus music for a short practice quiz. Lo-fi felt piano with very quiet brushed percussion, B minor moving to D major, 75 BPM, steady and unobtrusive, even dynamics for a seamless loop, no vocals.",
+      "negative": [
+        "vocals",
+        "drums",
+        "risers",
+        "bright synths",
+        "dense arrangement"
+      ]
+    },
+    {
+      "id": "mus_publish-done",
+      "lengthMs": 6000,
+      "prompt": "Short warm job-well-done sting. Nylon guitar strum into a gentle bell, then a soft marimba motif D, F sharp, A, resolved, major key, no vocals.",
+      "negative": [
+        "vocals",
+        "drums",
+        "risers",
+        "bright synths",
+        "dense arrangement"
+      ]
+    }
+  ]
+}

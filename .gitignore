@@ -8,3 +8,4 @@ apps/web/public/schema.json
 coverage/
 packages/cli/schema.json
 packages/sandbox/schema.json
+audio/takes/

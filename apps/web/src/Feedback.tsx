@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTr } from './i18n';
 import { copyText } from './util';
+import { useAudio } from './audio/AudioProvider';
 
 const REPO_ISSUES = 'https://github.com/dougdevitre/access-to-housing-data/issues/new';
 
@@ -10,6 +11,7 @@ export function Feedback() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState('');
   const [copied, setCopied] = useState(false);
+  const audio = useAudio();
 
   useEffect(() => {
     const d = dialog.current;
@@ -24,7 +26,10 @@ export function Feedback() {
 
   return (
     <>
-      <button className="btn ghost small-btn" type="button" onClick={() => dialog.current?.showModal()}>
+      <button className="btn ghost small-btn" type="button" onClick={() => {
+          dialog.current?.showModal();
+          audio.moment('feedback');
+        }}>
         {tr('Feedback', 'Comentarios')}
       </button>
       <dialog ref={dialog} className="dialog" aria-labelledby="fb-title">

@@ -12,7 +12,7 @@
 //
 // Secrets: the API key comes from the environment only (local .env or a CI secret). It is never written anywhere.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MANIFEST, PUBLIC_AUDIO, ROOT, importTs, narrationHash, readJson, sha256, spokenText, unsafeText, writeJson } from './audio-lib.mjs';
 
@@ -75,8 +75,20 @@ function finish(kind, input, output, extraSeconds, gainDb = 0) {
     mus: ['equalizer=f=2500:t=q:w=1:g=-2.5', 'acompressor=threshold=-24dB:ratio=1.5:attack=30:release=300', `loudnorm=I=${t.lufs}:TP=${t.tp}:LRA=11`, 'afade=t=in:d=1'],
     sfx: ['silenceremove=start_periods=1:start_threshold=-50dB', `atrim=0:${extraSeconds ?? 30}`, 'highpass=f=120', 'afade=t=in:d=0.005', 'areverse,afade=t=in:d=0.005,areverse', `alimiter=limit=${Math.pow(10, t.tp / 20).toFixed(3)}`],
   };
-  const chain = gainDb ? [...chains[kind], `volume=${gainDb.toFixed(2)}dB`, `alimiter=limit=${Math.pow(10, t.tp / 20).toFixed(3)}:level=false`] : chains[kind];
+  const limiter = `alimiter=limit=${Math.pow(10, t.tp / 20).toFixed(3)}:level=false`;
+  const chain = !gainDb ? chains[kind] : kind === 'sfx' ? [`volume=${gainDb.toFixed(2)}dB`, ...chains[kind]] : [...chains[kind], `volume=${gainDb.toFixed(2)}dB`, limiter];
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, '-af', chain.join(','), '-ar', '44100', '-ac', String(t.ch), '-codec:a', 'libmp3lame', '-b:a', `${t.kbps}k`, output]);
+}
+
+function peakOf(file) {
+  const r = (() => {
+    try {
+      return execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i "${file}" -af volumedetect -f null - 2>&1`], { encoding: 'utf8' });
+    } catch (e) {
+      return String(e.stdout ?? '');
+    }
+  })();
+  return Number(/max_volume: (-?[\d.]+) dB/.exec(r)?.[1]);
 }
 
 function ebur(file) {
@@ -108,18 +120,15 @@ function publish(entry, kind, lang, master, extra = {}) {
     const gain = target - first.lufs;
     if (Number.isFinite(gain) && Math.abs(gain) > 0.3) finish(kind, master, tmp, extra.seconds, gain);
   } else {
-    // Effects: peak-normalize so every effect sits at the same level (-6 dBFS peak).
-    const vd = (() => {
-      try {
-        return execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i "${tmp}" -af volumedetect -f null - 2>&1`], { encoding: 'utf8' });
-      } catch (e) {
-        return String(e.stdout ?? '');
-      }
-    })();
-    const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(vd)?.[1]);
-    const gain = TARGET[kind].tp - peak;
-    if (Number.isFinite(gain) && Math.abs(gain) > 0.5) finish(kind, master, tmp, extra.seconds, gain);
+    // Effects: peak-normalize the master first (so silence trimming sees real levels),
+    // aiming 1.5 dB under the limit because MP3 encoding overshoots peaks.
+    const aim = TARGET[kind].tp - 1.5;
+    const g1 = aim - peakOf(master);
+    finish(kind, master, tmp, extra.seconds, Number.isFinite(g1) ? g1 : 0);
+    const g2 = aim - peakOf(tmp);
+    if (Number.isFinite(g1) && Number.isFinite(g2) && Math.abs(g2) > 0.5) finish(kind, master, tmp, extra.seconds, g1 + g2);
   }
+  if (!existsSync(tmp) || statSync(tmp).size < 600) throw new Error(`${entry}: output is empty after trimming; check the source audio`);
   const bytes = readFileSync(tmp);
   const hash = sha256(bytes).slice(0, 6);
   const name = `${entry}${kind === 'vo' ? `_${lang}` : ''}.${hash}.mp3`;

@@ -4,6 +4,29 @@ The site plays an optional audio guide in Doug Devitre's cloned voice, plus shor
 
 The full creative plan (scripts, sound direction, specs, quality bar) is in the "Audio Guide Master Plan" doc.
 
+## Status (December 1, 2026)
+
+| Part | State |
+| --- | --- |
+| English narration (43 files) | Live. Made with the ElevenLabs connector, voice `2ydcbtd5sJZRYFMNgMVZ`, eleven_v4. |
+| Sound effects (28 files, 204 KB) | Live. ElevenLabs SFX v3, one take each, peak-normalized to about -7.5 dBFS. |
+| Background music (4 pieces) | Not made. The plan adds music last, only if listening tests show it helps (about 1,800 credits per piece). |
+| Spanish narration | Waiting on a native-speaker review of the scripts and a choice of Spanish voice. |
+
+Captions: Home, the guided flow and the calculator use exact word timings. The other 40 narrations use captions estimated from pauses (`cueTiming: "estimated"` in the manifest).
+
+Open listening items: "HUD" is said as a word in the calculator guide (`vo_costs`) but spelled out ("H-U-D") in the income guide and publish step 3; pick one and regenerate the odd one out. Effects to check first: `fh-flag` (should not sound like an alarm), `calc-over` (should sound neutral) and `start-over` (the quietest).
+
+## Import takes made in ElevenLabs (connector path)
+
+Takes made in the ElevenLabs web app or connector can be imported without an API key:
+
+1. Make a branch named `audio/<anything>` with an `audio/imports.json` listing each take: `{ "id": "sfx_copy", "type": "sfx", "url": "<signed link>", "model": "..." }` (narration items also carry `lang` and optional word timings).
+2. Push it. The **Import audio** workflow downloads the files, runs the same finishing chain, writes the manifest, deletes `imports.json` and pushes the result to the branch. Vercel builds a preview.
+3. Listen on the preview, then squash-merge to `main`.
+
+The workflow runs only when `audio/imports.json` changes in the push. To retry after a fix, change that file (any field) and push again. Signed links from ElevenLabs expire; import soon after making the takes.
+
 ## One-time setup (2 minutes)
 
 1. In ElevenLabs, create an API key (Profile → API keys). Give it access to Text to Speech, Sound Effects and Music only.
@@ -19,7 +42,7 @@ The English voice ID (`2ydcbtd5sJZRYFMNgMVZ`) is already set in `audio/scripts.j
 4. On the preview: open **Sound** in the header, choose a mode, and tap **Listen** on each page. Use the listening checklist below.
 5. Merge the pull request to publish the audio.
 
-Cost: about 1 credit per character of narration. The whole English set is about 6,300 characters (about $1 per take); see the master plan for the full budget.
+Cost: about 1 credit per character of narration (the whole English set is about 6,300 characters). Sound effects cost about 17 credits each. Transcribing a take to check it cost about 114 credits for a 20-second file. See the master plan for the full budget.
 
 ## Listening checklist
 

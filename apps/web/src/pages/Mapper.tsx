@@ -78,7 +78,7 @@ export function Mapper({ index }: { index: SchemaIndex }) {
           }}
           onError={setError}
         />
-        <button type="button" className="btn link" onClick={() => load('example-export.csv', SAMPLE)}>Try an example</button>
+        <button type="button" className="btn link" onClick={() => { audio.sfx('example'); load('example-export.csv', SAMPLE); }}>Try an example</button>
         <p className="muted small">
           Suggestions are a starting point. Check each one before you use the converted file.
         </p>

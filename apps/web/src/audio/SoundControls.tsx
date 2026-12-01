@@ -57,8 +57,12 @@ export function SoundMenu() {
                   checked={a.mode === m}
                   onChange={() => {
                     const wasOff = a.mode === 'off';
+                    if (m === 'off') {
+                      if (!wasOff) a.sfx('sound-off', 'voice-sfx');
+                      a.setMode(m);
+                      return;
+                    }
                     a.setMode(m);
-                    if (m === 'off') return;
                     a.sfx('sound-on', m);
                     if (wasOff) a.moment('sound-on', m);
                   }}

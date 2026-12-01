@@ -101,7 +101,7 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
         <div className="output-head">
           <h2 style={{ margin: 0 }}>{tr('Your listing', 'Su anuncio')}</h2>
           <div className="row">
-            <button type="button" className="btn" onClick={fill}>{tr('Try an example', 'Probar un ejemplo')}</button>
+            <button type="button" className="btn" onClick={() => { audio.sfx('example'); fill(); }}>{tr('Try an example', 'Probar un ejemplo')}</button>
             <button type="button" className="btn ghost" onClick={() => setRecord({ PropertyType: record.PropertyType })}>{tr('Start over', 'Empezar de nuevo')}</button>
           </div>
         </div>

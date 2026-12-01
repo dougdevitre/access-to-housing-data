@@ -76,6 +76,8 @@ writeFileSync(
         { src: '/(.*)', headers: security, continue: true },
         { src: '/(?!api/)(.*)', headers: { 'Content-Security-Policy': csp }, continue: true },
         { src: '/assets/(.*)', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
+        { src: '/audio/(en|es|shared)/(.*)', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
+        { src: '/audio/manifest\\.json', headers: { 'Cache-Control': 'public, max-age=0, must-revalidate' }, continue: true },
         { src: '/schema\\.json', headers: { 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400' }, continue: true },
         { handle: 'filesystem' },
         { src: '/mcp', dest: '/api/mcp' },

@@ -62,7 +62,7 @@ export function FairHousing() {
         <div className="output-head">
           <label htmlFor="fh-text"><strong>{tr('Listing remarks or ad text', 'Descripción o texto del anuncio')}</strong></label>
           <div className="row">
-            <button type="button" className="btn link" onClick={() => setText(ui === 'es' ? SAMPLE_ES : SAMPLE)}>{tr('Try an example', 'Probar un ejemplo')}</button>
+            <button type="button" className="btn link" onClick={() => { audio.sfx('example'); setText(ui === 'es' ? SAMPLE_ES : SAMPLE); }}>{tr('Try an example', 'Probar un ejemplo')}</button>
             <button type="button" className="btn" disabled={!text} onClick={() => setText('')}>{tr('Clear', 'Borrar')}</button>
           </div>
         </div>

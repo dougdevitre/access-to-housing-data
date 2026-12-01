@@ -82,11 +82,28 @@ export function AudioProvider({ children, page }: { children: ReactNode; page: s
   const music = useRef<HTMLAudioElement | null>(null);
   const moments = useRef(new MomentGate());
   const sfxGate = useRef(new SfxGate());
+  const sfxCache = useRef(new Map<string, HTMLAudioElement>());
   const nowRef = useRef<NowPlaying | null>(null);
   nowRef.current = now;
 
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const effectiveMode: SoundMode = reduceMotion && mode === 'all' ? 'voice-sfx' : mode;
+  // Delayed callbacks (timers on pages) hold an older copy of this API; they read the live mode from here,
+  // so nothing plays after the visitor turns sound off.
+  const modeRef = useRef(effectiveMode);
+  modeRef.current = effectiveMode;
+
+  // When sound effects are on, preload them (about 200 KB) so the first click is not delayed.
+  useEffect(() => {
+    if (!allows(effectiveMode, 'sfx')) return;
+    for (const f of manifest.files) {
+      if (f.type !== 'sfx' || sfxCache.current.has(f.src)) continue;
+      const a = new Audio();
+      a.preload = 'auto';
+      a.src = f.src;
+      sfxCache.current.set(f.src, a);
+    }
+  }, [manifest, effectiveMode]);
 
   const stopAll = useCallback(() => {
     for (const a of [voice.current, music.current]) {
@@ -200,15 +217,19 @@ export function AudioProvider({ children, page }: { children: ReactNode; page: s
       },
       stopAll,
       sfx: (event, asMode) => {
-        if (!allows(asMode ?? effectiveMode, 'sfx')) return;
+        if (!allows(asMode ?? modeRef.current, 'sfx')) return;
         const e = findAudio(manifest, `sfx_${event}`, lang);
         if (!e || !sfxGate.current.shouldPlay(performance.now(), !!nowRef.current && !nowRef.current.paused)) return;
-        const a = new Audio(e.src);
+        // Reuse a preloaded element; clone it if it is still playing so quick repeats overlap cleanly.
+        const base = sfxCache.current.get(e.src) ?? new Audio(e.src);
+        sfxCache.current.set(e.src, base);
+        const a = base.paused || base.ended ? base : (base.cloneNode() as HTMLAudioElement);
+        a.currentTime = 0;
         a.volume = volume * 0.7;
         a.play().catch(() => undefined);
       },
       moment: (id, asMode) => {
-        if (!allows(asMode ?? effectiveMode, 'vo')) return;
+        if (!allows(asMode ?? modeRef.current, 'vo')) return;
         const e = findAudio(manifest, `vo_m-${id}`, lang) ?? findAudio(manifest, `vo_${id}`, lang);
         if (!e || !moments.current.shouldPlay(id, performance.now(), !!nowRef.current && !nowRef.current.paused)) return;
         startVoice(e, null);

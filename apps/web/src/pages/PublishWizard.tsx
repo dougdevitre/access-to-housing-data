@@ -52,7 +52,7 @@ export function PublishWizard({ index }: { index: SchemaIndex }) {
   const STEPS = [tr('Add homes', 'Agregar viviendas'), tr('Fix problems', 'Corregir problemas'), tr('Income limits', 'Límites de ingreso'), tr('Publish', 'Publicar')];
   const audio = useAudio();
   const go = (step: number) => {
-    audio.sfx(step > w.step ? 'step-next' : 'step-back');
+    audio.sfx(step > w.step ? (step === STEPS.length - 1 ? 'step-done' : 'step-next') : 'step-back');
     if (step > w.step && w.step === 1 && mustFix) audio.moment('step2-left');
     setW({ ...w, step });
   };
@@ -142,7 +142,7 @@ export function PublishWizard({ index }: { index: SchemaIndex }) {
             <div className="card static">
               <h3>{tr('Just looking?', '¿Solo quiere ver?')}</h3>
               <p className="small">{tr('Load 8 fictional homes to see how it works.', 'Cargue 8 viviendas ficticias para ver cómo funciona.')}</p>
-              <button type="button" className="btn" onClick={() => setW({ step: 0, name: 'example-homes', records: exampleWithMistakes(), textValues: false })}>
+              <button type="button" className="btn" onClick={() => { audio.sfx('example'); setW({ step: 0, name: 'example-homes', records: exampleWithMistakes(), textValues: false }); }}>
                 {tr('Try an example', 'Probar un ejemplo')}
               </button>
             </div>

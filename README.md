@@ -10,13 +10,19 @@ Part of the **Access To** civic tech initiative.
 
 ## What's included
 
-| Tool | Web | CLI | What it does |
-|---|---|---|---|
-| **Dictionary explorer** | ✅ | `ahd resources` | Browse 43 resources, 2,139 fields and 209 lookup lists. Search, filter by group, and switch labels between English, French (Canada) and Spanish. Shareable links to any field. |
-| **Code generator** | ✅ | `ahd codegen` | TypeScript types, Zod schemas, PostgreSQL DDL, DynamoDB tables (AWS CDK) and OpenAPI 3.1 for any set of resources. |
-| **Mock data generator** | ✅ | `ahd mock` | Seeded, repeatable, fully fictional records as JSON or CSV. Every record passes the validator. |
-| **Validator** | ✅ | `ahd validate` | Checks types, dates, timestamps, suggested lengths and lookup values, and suggests fixes for typos and wrong capitalization. |
-| **Completeness scorer** | ✅ | `ahd score` | Scores each record 0–100 on key listing fields, adjusted for property type (land isn't penalized for missing bedrooms). |
+| Tool | Where | What it does |
+|---|---|---|
+| **Dictionary explorer** | Web, CLI, MCP | Browse 43 resources, 2,139 fields and 209 lookup lists. Search, filter by group, switch labels between English, French (Canada) and Spanish, and share a link to any field. |
+| **Code generator** | Web, CLI | TypeScript types, Zod schemas, PostgreSQL DDL, DynamoDB tables (AWS CDK) and OpenAPI 3.1. |
+| **Mock data generator** | Web, CLI, MCP | Seeded, repeatable, fully fictional records as JSON or CSV. Every record passes the validator. |
+| **Validator + completeness score** | Web, CLI, MCP | Types, dates, timestamps, lengths and lookup values, with suggested fixes; 0–100 score adjusted for property type. |
+| **Field mapper** | Web, MCP | Suggests standard fields for an MLS or CRM export's columns ("Beds" → `BedroomsTotal`), lets you adjust, and exports the mapping or converted data. |
+| **Listing form** | Web | A listing input form generated from the dictionary for the chosen property type, with live validation, completeness score and a Fair Housing check on remarks. |
+| **Fair Housing language checker** | Web, MCP | Educational, rule-based check of remarks and ads against HUD's advertising guidance. Not legal advice. |
+| **Change log viewer** | Web | Filter and chart the dictionary's own change log by resource, change type and vote date. |
+| **Study trainer** | Web | Multiple-choice practice generated from definitions, types and lookup values. Not an official certification exam. |
+| **API sandbox** | Local | Read-only, OData-style API over linked fictional data (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`). |
+| **MCP server** | Local | Exposes search, field lookup, validation, scoring, mapping, mock data, sandbox queries and the Fair Housing check to AI assistants. |
 
 ## Quick start
 
@@ -40,6 +46,39 @@ node packages/cli/dist/cli.js score    -r Property listings.json
 ```
 
 Codegen targets: `typescript`, `zod`, `postgres`, `dynamodb-cdk`, `openapi`.
+
+### API sandbox
+
+```bash
+npm run sandbox                      # http://127.0.0.1:8787 (PORT, HOST, SANDBOX_COUNT, SANDBOX_SEED)
+curl "http://127.0.0.1:8787/Property?\$top=5&\$select=ListingKey,ListPrice,City"
+curl -G "http://127.0.0.1:8787/Property" \
+  --data-urlencode "\$filter=PropertyType eq 'Residential' and ListPrice le 500000" \
+  --data-urlencode '$orderby=ListPrice desc' --data-urlencode '$count=true'
+```
+
+Served resources: Property, Member, Office, OpenHouse, Media, Teams, Showing. Keys are linked
+(each listing's `ListAgentKey` is a real Member in the sandbox). It binds to localhost only and
+accepts GET requests only.
+
+### MCP server (Claude Desktop, Claude Code and other MCP clients)
+
+Build once (`npm run build`), then add to your client's MCP config:
+
+```json
+{
+  "mcpServers": {
+    "access-to-housing-data": {
+      "command": "node",
+      "args": ["/absolute/path/to/access-to-housing-data/packages/sandbox/dist/mcp.js"]
+    }
+  }
+}
+```
+
+Tools: `search_fields`, `get_field`, `list_resources`, `validate_records`, `score_listing`,
+`suggest_field_mappings`, `generate_mock_records`, `query_mock_data`, `check_fair_housing`.
+All are read-only.
 
 ### Use the core library
 
@@ -70,8 +109,10 @@ access-to-housing-data/
 ├── data/schema.json          # derived from the RESO Data Dictionary (see NOTICE.md)
 ├── scripts/build-schema.mjs  # xlsx → schema.json
 ├── packages/
-│   ├── core/                 # schema index, validator, scorer, mock data, codegen (no dependencies)
-│   └── cli/                  # `ahd` command-line tool
+│   ├── core/                 # schema index, validator, scorer, mock data, codegen, mapper,
+│   │                         #   change log, quiz, Fair Housing checker (no runtime dependencies)
+│   ├── cli/                  # `ahd` command-line tool
+│   └── sandbox/              # local OData-style API + MCP server (fictional data)
 └── apps/web/                 # React + Vite static site (Vercel-ready)
 ```
 
@@ -93,15 +134,26 @@ the site commercially.
 - Mock data is fictional: `example.com` emails, `555-01xx` phone numbers, invented names and places.
 - The Content Security Policy blocks third-party scripts and outbound connections.
 
-## Roadmap
+## Fair Housing checker: scope and sources
 
-- [x] Phase 1–3: core library, explorer, code generator, mock data, validator, completeness scorer
-- [ ] Legacy-to-standard field mapper (map an MLS or CRM export's columns to standard names)
-- [ ] Version diff and changelog viewer (built on the dictionary's change log, already in `schema.json`)
-- [ ] Listing input wizard (forms generated from the dictionary)
-- [ ] Certification study trainer (quizzes from field definitions)
-- [ ] Local API sandbox + MCP server serving mock data
-- [ ] Fair Housing language checker (educational, rule-based, citing HUD guidance)
+The checker flags wording for **human review**. It is not legal advice and does not decide
+whether an ad is lawful.
+
+- **Likely issue** rules follow examples in HUD's *Guidance Regarding Advertisements Under
+  §804(c) of the Fair Housing Act* (January 9, 1995): <https://www.hud.gov/sites/documents/doc_7784.pdf>
+- Phrases that guidance describes as acceptable ("master bedroom", "family room",
+  "walking distance", "wheelchair ramp" and others) are deliberately not flagged.
+- **Review** rules (school-quality and neighborhood-character wording, language requirements)
+  reflect common brokerage practice, not specific HUD examples, and are labeled that way.
+- It covers federal protected classes only. State and local laws can add protected classes.
+- Regulation: 24 CFR 100.75, <https://www.ecfr.gov/current/title-24/subtitle-B/chapter-I/subchapter-A/part-100/subpart-B/section-100.75>
+
+## Roadmap ideas
+
+- Wire the sandbox to a real, licensed feed behind a feature flag (requires an MLS or IDX license)
+- Saved mappings per MLS, shareable as JSON
+- More languages for the listing form
+- Additional Fair Housing rules for state and local protected classes
 
 ## Contributing
 

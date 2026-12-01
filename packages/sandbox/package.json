@@ -1,0 +1,22 @@
+{
+  "name": "@access-to-housing-data/sandbox",
+  "version": "0.1.0",
+  "description": "Local OData-style API and MCP server that serve fictional, dictionary-shaped mock data.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ahd-sandbox": "./dist/server.js",
+    "ahd-mcp": "./dist/mcp.js"
+  },
+  "files": ["dist", "schema.json"],
+  "scripts": {
+    "build": "tsc -p . && node -e \"require('fs').copyFileSync('../../data/schema.json','schema.json')\"",
+    "start": "node dist/server.js",
+    "mcp": "node dist/mcp.js"
+  },
+  "dependencies": {
+    "@access-to-housing-data/core": "0.1.0",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  }
+}

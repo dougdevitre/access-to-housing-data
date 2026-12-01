@@ -1,0 +1,133 @@
+import { useMemo, useState } from 'react';
+import { applyMapping, parseCsv, suggestMappings, toCsv, type DataRecord, type SchemaIndex } from '@access-to-housing-data/core';
+import { download } from '../util';
+
+const SAMPLE = 'MLS #,Price,Beds,Baths,SqFt,Address,City,Zip,Year Built,Status,Remarks,Agent Email\n' +
+  'SAMPLE1001,"425,000",3,2,1850,123 Juniper Ln,Cedar Hollow,10001,1998,Active,Bright updated home.,user1@example.com\n';
+
+export function Mapper({ index }: { index: SchemaIndex }) {
+  const [resource, setResource] = useState('Property');
+  const [rows, setRows] = useState<Record<string, string>[]>([]);
+  const [name, setName] = useState('');
+  const [overrides, setOverrides] = useState<Record<string, string | null>>({});
+  const [error, setError] = useState<string | null>(null);
+
+  const columns = useMemo(() => (rows[0] ? Object.keys(rows[0]) : []), [rows]);
+  const suggestions = useMemo(() => suggestMappings(index, resource, columns), [index, resource, columns]);
+  const mapping = useMemo(
+    () => Object.fromEntries(suggestions.map((s) => [s.source, s.source in overrides ? overrides[s.source]! : s.target])),
+    [suggestions, overrides],
+  );
+  const fieldNames = useMemo(() => index.fieldsFor(resource).map((f) => f.name).sort(), [index, resource]);
+  const mapped = Object.values(mapping).filter(Boolean).length;
+
+  const load = (fileName: string, text: string) => {
+    try {
+      const parsed = text.trimStart().startsWith('[')
+        ? (JSON.parse(text) as DataRecord[]).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, String(v ?? '')])))
+        : parseCsv(text);
+      if (!parsed.length) throw new Error('No rows found');
+      setRows(parsed);
+      setName(fileName);
+      setOverrides({});
+      setError(null);
+    } catch (e) {
+      setError(`Could not read ${fileName}: ${(e as Error).message}`);
+    }
+  };
+
+  const base = name.replace(/\.[^.]+$/, '') || 'mapped';
+  const converted = () => applyMapping(rows, mapping);
+
+  return (
+    <div className="two-col">
+      <aside className="panel controls">
+        <h2 className="panel-title">Source file</h2>
+        <label className="field">
+          Map to resource
+          <select value={resource} onChange={(e) => { setResource(e.target.value); setOverrides({}); }}>
+            {index.resourceNames.map((r) => <option key={r}>{r}</option>)}
+          </select>
+        </label>
+        <label className="drop">
+          <input type="file" accept=".csv,.json" onChange={async (e) => { const f = e.target.files?.[0]; if (f) load(f.name, await f.text()); }} />
+          <strong>Choose a CSV or JSON export</strong>
+          <span className="muted small">from your MLS or CRM · stays in your browser</span>
+        </label>
+        <button className="btn link" onClick={() => load('sample-export.csv', SAMPLE)}>Try a sample export</button>
+        <p className="muted small">
+          Suggestions use exact names, the dictionary's synonyms, display names and a list of common legacy column names. Review
+          every match before you rely on it.
+        </p>
+      </aside>
+
+      <section className="panel output">
+        {error && <div className="notice error">{error}</div>}
+        {!columns.length ? (
+          <div className="empty">
+            <h2>Map your columns to standard fields</h2>
+            <p className="muted">Load an export to get suggested matches, adjust them, then download the mapping or the converted data.</p>
+          </div>
+        ) : (
+          <>
+            <div className="output-head">
+              <div>
+                <strong>{mapped} of {columns.length} columns mapped</strong> <span className="muted small">{rows.length} {rows.length === 1 ? 'row' : 'rows'} · {name}</span>
+              </div>
+              <div className="row">
+                <button className="btn" onClick={() => download(`${base}-mapping.json`, JSON.stringify(mapping, null, 2), 'application/json')}>Mapping JSON</button>
+                <button className="btn" onClick={() => download(`${base}-standard.csv`, toCsv(converted()), 'text/csv')}>Converted CSV</button>
+                <button className="btn primary" onClick={() => download(`${base}-standard.json`, JSON.stringify(converted(), null, 2), 'application/json')}>Converted JSON</button>
+              </div>
+            </div>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr><th>Your column</th><th>Sample value</th><th>Standard field</th><th>Match</th></tr>
+                </thead>
+                <tbody>
+                  {suggestions.map((s) => {
+                    const target = mapping[s.source] ?? '';
+                    const overridden = s.source in overrides;
+                    return (
+                      <tr key={s.source}>
+                        <td><code>{s.source}</code></td>
+                        <td className="small muted">{String(rows[0]?.[s.source] ?? '').slice(0, 40)}</td>
+                        <td>
+                          <select
+                            value={target}
+                            aria-label={`Standard field for ${s.source}`}
+                            onChange={(e) => setOverrides((o) => ({ ...o, [s.source]: e.target.value || null }))}
+                          >
+                            <option value="">— leave unmapped —</option>
+                            {s.alternatives.length > 0 && (
+                              <optgroup label="Suggestions">
+                                {s.alternatives.map((a) => <option key={`alt-${a}`} value={a}>{a}</option>)}
+                              </optgroup>
+                            )}
+                            <optgroup label={`All ${resource} fields`}>
+                              {fieldNames.map((f) => <option key={f} value={f}>{f}</option>)}
+                            </optgroup>
+                          </select>
+                        </td>
+                        <td>
+                          {overridden ? (
+                            <span className="pill info">manual</span>
+                          ) : s.target ? (
+                            <span className={`pill ${s.confidence >= 0.85 ? 'grade-A' : 'warning'}`}>{s.reason} · {Math.round(s.confidence * 100)}%</span>
+                          ) : (
+                            <span className="pill">no match</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

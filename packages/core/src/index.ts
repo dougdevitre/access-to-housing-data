@@ -5,3 +5,7 @@ export * from './score.js';
 export * from './mock.js';
 export * from './csv.js';
 export * from './codegen/index.js';
+export * from './mapper.js';
+export * from './changes.js';
+export * from './quiz.js';
+export * from './fair-housing.js';

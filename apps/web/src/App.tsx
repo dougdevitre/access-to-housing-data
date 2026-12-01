@@ -4,12 +4,22 @@ import { Explorer } from './pages/Explorer';
 import { Codegen } from './pages/Codegen';
 import { MockData } from './pages/MockData';
 import { Validator } from './pages/Validator';
+import { Mapper } from './pages/Mapper';
+import { Changes } from './pages/Changes';
+import { ListingForm } from './pages/ListingForm';
+import { Study } from './pages/Study';
+import { FairHousing } from './pages/FairHousing';
 
 const TABS = [
   { id: 'explore', label: 'Explore' },
   { id: 'codegen', label: 'Generate code' },
   { id: 'mock', label: 'Mock data' },
   { id: 'validate', label: 'Validate' },
+  { id: 'map', label: 'Map fields' },
+  { id: 'listing', label: 'Listing form' },
+  { id: 'fair-housing', label: 'Fair Housing' },
+  { id: 'changes', label: 'Changes' },
+  { id: 'study', label: 'Study' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -73,11 +83,16 @@ export function App() {
 
       <main className="main">
         {error && <div className="notice error">Could not load the schema ({error}). Try refreshing.</div>}
-        {!index && !error && <div className="loading">Loading dictionary…</div>}
+        {!index && !error && tab !== 'fair-housing' && <div className="loading">Loading dictionary…</div>}
         {index && tab === 'explore' && <Explorer index={index} lang={lang} />}
         {index && tab === 'codegen' && <Codegen index={index} />}
         {index && tab === 'mock' && <MockData index={index} />}
         {index && tab === 'validate' && <Validator index={index} />}
+        {index && tab === 'map' && <Mapper index={index} />}
+        {index && tab === 'listing' && <ListingForm index={index} lang={lang} />}
+        {index && tab === 'changes' && <Changes index={index} />}
+        {index && tab === 'study' && <Study index={index} />}
+        {tab === 'fair-housing' && <FairHousing />}
       </main>
 
       <footer className="footer">

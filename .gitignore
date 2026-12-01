@@ -7,3 +7,4 @@ apps/web/public/schema.json
 .vercel
 coverage/
 packages/cli/schema.json
+packages/sandbox/schema.json

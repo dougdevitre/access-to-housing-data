@@ -57,7 +57,7 @@ async function call(path, body, { json = false } = {}) {
 }
 
 /** Post-production chain from the master plan, then a loudness check. */
-function finish(kind, input, output, extraSeconds) {
+function finish(kind, input, output, extraSeconds, gainDb = 0) {
   const t = TARGET[kind];
   const chains = {
     vo: [
@@ -75,7 +75,8 @@ function finish(kind, input, output, extraSeconds) {
     mus: ['equalizer=f=2500:t=q:w=1:g=-2.5', 'acompressor=threshold=-24dB:ratio=1.5:attack=30:release=300', `loudnorm=I=${t.lufs}:TP=${t.tp}:LRA=11`, 'afade=t=in:d=1'],
     sfx: [`atrim=0:${extraSeconds ?? 30}`, 'highpass=f=120', 'afade=t=in:d=0.005', 'areverse,afade=t=in:d=0.005,areverse', `alimiter=limit=${Math.pow(10, t.tp / 20).toFixed(3)}`],
   };
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, '-af', chains[kind].join(','), '-ar', '44100', '-ac', String(t.ch), '-codec:a', 'libmp3lame', '-b:a', `${t.kbps}k`, output]);
+  const chain = gainDb ? [...chains[kind], `volume=${gainDb.toFixed(2)}dB`, `alimiter=limit=${Math.pow(10, t.tp / 20).toFixed(3)}:level=false`] : chains[kind];
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, '-af', chain.join(','), '-ar', '44100', '-ac', String(t.ch), '-codec:a', 'libmp3lame', '-b:a', `${t.kbps}k`, output]);
 }
 
 function ebur(file) {
@@ -100,6 +101,13 @@ function publish(entry, kind, lang, master, extra = {}) {
   mkdirSync(join(PUBLIC_AUDIO, folder), { recursive: true });
   const tmp = join(TAKES_DIR, `${entry}-${lang ?? 'x'}.final.mp3`);
   finish(kind, master, tmp, extra.seconds);
+  // Second pass: single-pass loudnorm can land 1-2 LU off on short speech, so measure and correct.
+  const target = TARGET[kind].lufs;
+  if (target !== null) {
+    const first = ebur(tmp);
+    const gain = target - first.lufs;
+    if (Number.isFinite(gain) && Math.abs(gain) > 0.3) finish(kind, master, tmp, extra.seconds, gain);
+  }
   const bytes = readFileSync(tmp);
   const hash = sha256(bytes).slice(0, 6);
   const name = `${entry}${kind === 'vo' ? `_${lang}` : ''}.${hash}.mp3`;

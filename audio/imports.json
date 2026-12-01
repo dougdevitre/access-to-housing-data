@@ -198,5 +198,6 @@
    "url": "https://elevenlabsusercontent.com/database/workspace/4042f2f5008247bb98ffe7c7348c67ae/content_generation/oe1KyBPXLpkKP8AKwOeq/cbJ9Ww8KEWSoOj5wff7s/content.mp3?Expires=1796122800&KeyName=assets-cdn-key-1&Signature=idro6l-BpbG6dYmM796dL6IabEg=",
    "model": "eleven_text_to_sound_v3"
   }
- ]
+ ],
+ "_attempt": 2
 }

@@ -16,15 +16,21 @@ import {
   type SchemaIndex,
 } from '@access-to-housing-data/core';
 import { download } from '../util';
+import { useTr } from '../i18n';
+import { readStored, usePersistentState, writeStored } from '../storage';
+import { PUBLISH_KEY, type PublishWork } from './PublishWizard';
 import { sendToCalculator } from './CostCalculator';
 
 const INPUT_TYPES = new Set(['String', 'Number', 'Boolean', 'Date', 'Timestamp', 'String List, Single', 'String List, Multi']);
 
 export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Language }) {
   const types = index.lookup('PropertyType').filter((v) => PROPERTY_TYPE_CODES[v.value] && v.value !== 'Commercial Real Estate');
-  const [record, setRecord] = useState<DataRecord>({ PropertyType: 'Residential' });
+  const tr = useTr();
+  const [record, setRecord, clearDraft] = usePersistentState<DataRecord>('listing-draft', { PropertyType: 'Residential' });
+  const toPublish = /to=publish/.test(window.location.hash);
+  const [added, setAdded] = useState<number | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
-  const [affordable, setAffordable] = useState(() => /affordable=1/.test(window.location.hash));
+  const [affordable, setAffordable] = useState(() => /affordable=1/.test(window.location.hash) || Object.keys(record).some((k) => k.startsWith('AH_')));
   const code = PROPERTY_TYPE_CODES[String(record.PropertyType ?? '')] ?? null;
 
   const applicable = useMemo(
@@ -57,6 +63,14 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
   const fh = checkFairHousing(String(record.PublicRemarks ?? ''));
   const filledCount = Object.values(record).filter((v) => v !== '' && v != null && !(Array.isArray(v) && !v.length)).length;
 
+  const addToHomes = () => {
+    const cur = readStored<PublishWork>(PUBLISH_KEY) ?? { step: 0, name: 'my-homes', records: [], textValues: false };
+    const records = [...cur.records, record];
+    writeStored<PublishWork>(PUBLISH_KEY, { ...cur, name: cur.name || 'my-homes', records });
+    setAdded(records.length);
+    clearDraft();
+  };
+
   const set = (name: string, value: unknown) =>
     setRecord((r) => {
       const next = { ...r };
@@ -78,10 +92,10 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
     <div className="two-col form-layout">
       <section className="panel">
         <div className="output-head">
-          <h2 style={{ margin: 0 }}>Your listing</h2>
+          <h2 style={{ margin: 0 }}>{tr('Your listing', 'Su anuncio')}</h2>
           <div className="row">
-            <button className="btn" onClick={fill}>Fill with sample data</button>
-            <button className="btn" onClick={() => setRecord({ PropertyType: record.PropertyType })}>Clear</button>
+            <button type="button" className="btn" onClick={fill}>{tr('Try an example', 'Probar un ejemplo')}</button>
+            <button type="button" className="btn ghost" onClick={() => setRecord({ PropertyType: record.PropertyType })}>{tr('Start over', 'Empezar de nuevo')}</button>
           </div>
         </div>
         <label className="field">
@@ -148,7 +162,7 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
       </section>
 
       <aside className="panel controls side-right">
-        <h2 className="panel-title">How your listing is doing</h2>
+        <h2 className="panel-title">{tr('How your listing is doing', 'Cómo va su anuncio')}</h2>
         <div className="stats one">
           <div className={`stat ${score.score >= 80 ? 'good' : score.score >= 60 ? 'warn' : 'bad'}`}>
             <div className="stat-value">{score.score}/100</div>
@@ -165,20 +179,32 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
           </p>
         )}
         <button
+          type="button"
           className="btn block"
           onClick={() => sendToCalculator(costInputFromListing(record))}
           disabled={typeof record.ListPrice !== 'number' && typeof record.AH_RestrictedRent !== 'number'}
         >
-          Estimate the monthly cost
+          {tr('Estimate the monthly cost', 'Calcular el costo mensual')}
         </button>
-        <button className="btn primary block" disabled={filledCount < 2} onClick={() => download('listing.json', JSON.stringify(record, null, 2), 'application/json')}>
-          Download listing
+        {(toPublish || affordable) && (
+          <button type="button" className="btn primary block" disabled={filledCount < 3} onClick={addToHomes}>
+            {tr('Add to my homes list', 'Agregar a mi lista de viviendas')}
+          </button>
+        )}
+        {added !== null && (
+          <div className="notice good small" role="status">
+            {tr(`Added. Your list has ${added} homes. Fill in the next one, or `, `Agregada. Su lista tiene ${added} viviendas. Llene la siguiente o `)}
+            <a href="#/publish">{tr('go back to publishing', 'vuelva a publicar')}</a>.
+          </div>
+        )}
+        <button type="button" className={toPublish ? 'btn block' : 'btn primary block'} disabled={filledCount < 2} onClick={() => download('listing.json', JSON.stringify(record, null, 2), 'application/json')}>
+          {tr('Download listing', 'Descargar anuncio')}
         </button>
         <details>
           <summary>Preview the file</summary>
           <pre className="code small">{JSON.stringify(record, null, 2)}</pre>
         </details>
-        <p className="muted small">Nothing is saved or sent anywhere. Click "Download listing" to keep a copy.</p>
+        <p className="muted small">{tr('Your draft is saved in this browser only. Nothing is sent anywhere.', 'Su borrador se guarda solo en este navegador. No se envía nada.')}</p>
       </aside>
     </div>
   );

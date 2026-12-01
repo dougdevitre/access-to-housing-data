@@ -12,15 +12,18 @@ Part of the **Access To** civic tech initiative.
 
 **Live site:** https://housing-data.dougdevitre.org (free, no account, your files stay on your computer)
 
+Tools are grouped into four menus: **Listings & ads**, **Affordable housing**, **Data files** and **Developers**. The home page also has a "What do you want to do?" search. The interface is available in English and Spanish, has a larger-text option, and saves your work in your browser so a refresh doesn't lose it.
+
 | If you want to… | Use | What you'll get |
 |---|---|---|
+| Go from a spreadsheet of affordable homes to a page on your website, step by step | **Publish affordable homes (guided)** | Four steps (add homes, fix problems, income limits, publish) with a progress bar; your progress is saved |
 | Write a listing and make sure nothing important is missing | **Write a listing** | A completed listing with a 0–100 score and a list of what's still missing |
 | Make sure an ad or description doesn't break Fair Housing rules | **Fair Housing check** | Risky phrases highlighted, with the reason and a suggested rewording |
 | Publish income-restricted or subsidized homes in a standard format | **Affordable housing kit** | A spreadsheet template, an affordable mode in "Write a listing", and checks for income limits, vouchers and expiring affordability |
 | Put a searchable list of your affordable homes on your website | **Publish a finder** | One self-contained web page residents can filter by rent, bedrooms, vouchers and accessibility, and use to check if they may qualify |
 | Turn HUD's income limits into income and rent tables, or check a household's eligibility | **Income limits** | Limits at 30/50/60/80% AMI by household size, maximum rents by apartment size, and a household check |
-| See what a home really costs each month and whether it fits a household's income | **Monthly cost calculator** | Total monthly cost and share of income, using HUD's 30% / 50% cost-burden levels |
-| Find mistakes in a spreadsheet of listings before importing it | **Check a file** | Every problem labeled *Must fix*, *Should fix* or *FYI*, with how to fix it |
+| See what a home really costs each month and whether it fits a household's income | **Monthly cost calculator** | Total monthly cost and share of income, using HUD's 30% / 50% cost-burden levels; print for a client or share a link with the numbers |
+| Find and fix mistakes in a spreadsheet of listings (Excel, CSV or JSON) | **Check a file** | Every problem labeled *Must fix*, *Should fix* or *FYI*; one-click safe fixes, inline editing, and a corrected Excel/CSV/JSON download |
 | Rename your spreadsheet's columns ("Beds", "Zip") to standard names | **Match my columns** | A converted spreadsheet ready to import elsewhere |
 | Find out what a field like "StandardStatus" means | **Look up a field** | A plain definition and the list of allowed choices, in English, French or Spanish |
 | Learn the standard field names | **Practice quiz** | Multiple-choice practice with instant explanations |
@@ -209,6 +212,15 @@ whether an ad is lawful.
   a federal protected class, but many states and cities prohibit it. HUD keeps a map of these laws:
   <https://www.hud.gov/helping-americans/housing-choice-vouchers-income-protect>
 - Regulation: 24 CFR 100.75, <https://www.ecfr.gov/current/title-24/subtitle-B/chapter-I/subchapter-A/part-100/subpart-B/section-100.75>
+
+## Usability and accessibility
+
+- Pages and the 2.9 MB dictionary load only when needed, so the home page, calculator, Fair Housing check, income limits and finder stay fast on phones.
+- Automated WCAG 2.2 AA checks (axe-core) run against every main page in English and Spanish; manual testing with screen readers is still recommended.
+- Spanish covers the interface, help text, calculator results, Fair Housing explanations and the published finder page. The Fair Housing check still matches English ad text. Spanish text should be reviewed by a native speaker.
+- "Fix in place" only applies changes automatically when they can't change meaning (capital letters, number formats, column names). Spelling guesses need a click each.
+- Feedback: nothing is sent from the site. People can copy their note to send privately or post a public GitHub issue.
+- A 5-person test plan is in [docs/usability-test-kit.md](docs/usability-test-kit.md).
 
 ## Roadmap ideas
 

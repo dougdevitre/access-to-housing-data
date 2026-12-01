@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PROPERTY_TYPE_CODES, generateMockRecords, toCsv, type DataRecord, type SchemaIndex } from '@access-to-housing-data/core';
 import { download } from '../util';
+import { downloadTable } from '../files';
 
 export function MockData({ index }: { index: SchemaIndex }) {
   const [resource, setResource] = useState('Property');
@@ -81,6 +82,9 @@ export function MockData({ index }: { index: SchemaIndex }) {
             <span className="muted small">{columns.length} fields used</span>
           </div>
           <div className="row">
+            <button className="btn" disabled={!records.length} onClick={() => void downloadTable(base, records, 'xlsx')}>
+              Excel
+            </button>
             <button className="btn" disabled={!records.length} onClick={() => download(`${base}.csv`, toCsv(records), 'text/csv')}>
               CSV
             </button>

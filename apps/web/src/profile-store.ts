@@ -20,7 +20,11 @@ export function saveProfile(p: AreaProfile): void {
   } catch {
     /* storage unavailable */
   }
+  window.dispatchEvent(new Event(PROFILE_EVENT));
 }
+
+/** Fired in this tab when the saved income limits change. */
+export const PROFILE_EVENT = 'ahd-profile-saved';
 
 /** base64 SHA-256, used to allow the finder's script in Content-Security-Policy. */
 export async function sha256Base64(text: string): Promise<string> {

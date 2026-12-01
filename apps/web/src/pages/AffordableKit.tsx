@@ -1,5 +1,6 @@
-import { AFFORDABILITY_FIELDS, AFFORDABILITY_LOOKUPS, KEY_PROPERTY_FIELDS, toCsv } from '@access-to-housing-data/core';
-import { download } from '../util';
+import { AFFORDABILITY_FIELDS, AFFORDABILITY_LOOKUPS, KEY_PROPERTY_FIELDS } from '@access-to-housing-data/core';
+import { downloadTable } from '../files';
+import { useTr } from '../i18n';
 
 /** A fictional example row so people can see how a finished entry looks. */
 export function affordableTemplateRows(): Record<string, unknown>[] {
@@ -40,30 +41,41 @@ export function affordableTemplateRows(): Record<string, unknown>[] {
 }
 
 export function AffordableKit() {
-  const downloadTemplate = () => download('affordable-listings-template.csv', toCsv(affordableTemplateRows()), 'text/csv');
-
+  const tr = useTr();
   return (
     <div className="kit">
+      <a className="card featured wide" href="#/publish">
+        <h3>{tr('New here? Use the guided version', '¿Es nuevo? Use la versión guiada')}</h3>
+        <p>{tr('Four steps from a spreadsheet to a finder page on your website: add homes, fix problems, add income limits, publish.', 'Cuatro pasos de una hoja de cálculo a una página en su sitio: agregar viviendas, corregir problemas, agregar límites de ingreso y publicar.')}</p>
+        <span className="card-cta">{tr('Publish affordable homes, step by step →', 'Publicar viviendas asequibles, paso a paso →')}</span>
+      </a>
       <div className="kit-grid">
         <a className="card" href="#/listing?affordable=1">
-          <h3>1. Enter one home</h3>
-          <p>Use "Write a listing" with the affordable-home switch turned on. It checks income limits, dates and voucher rules as you type.</p>
-          <span className="card-cta">Write an affordable listing →</span>
+          <h3>1. {tr('Enter one home', 'Ingrese una vivienda')}</h3>
+          <p>{tr('Use "Write a listing" with the affordable-home switch turned on. It checks income limits, dates and voucher rules as you type.', 'Use "Escribir un anuncio" con la opción de vivienda asequible activada. Revisa límites de ingreso, fechas y vales mientras escribe.')}</p>
+          <span className="card-cta">{tr('Write an affordable listing →', 'Escribir un anuncio asequible →')}</span>
         </a>
-        <button className="card as-button" onClick={downloadTemplate}>
-          <h3>2. Enter many homes</h3>
-          <p>Download a spreadsheet template with every column and one example row. Fill it in with Excel or Google Sheets.</p>
-          <span className="card-cta">Download the template (CSV) →</span>
-        </button>
+        <div className="card static">
+          <h3>2. {tr('Enter many homes', 'Ingrese muchas viviendas')}</h3>
+          <p>{tr('Download a spreadsheet template with every column and one example row. Fill it in with Excel or Google Sheets.', 'Descargue una plantilla con todas las columnas y una fila de ejemplo. Llénela en Excel o Google Sheets.')}</p>
+          <div className="row wrap">
+            <button type="button" className="btn" onClick={() => void downloadTable('affordable-listings-template', affordableTemplateRows(), 'xlsx')}>
+              {tr('Excel template', 'Plantilla Excel')}
+            </button>
+            <button type="button" className="btn ghost" onClick={() => void downloadTable('affordable-listings-template', affordableTemplateRows(), 'csv')}>
+              CSV
+            </button>
+          </div>
+        </div>
         <a className="card" href="#/validate">
-          <h3>3. Check your spreadsheet</h3>
-          <p>Upload the filled-in template to find mistakes, missing income limits and homes whose affordability ends soon.</p>
-          <span className="card-cta">Check a file →</span>
+          <h3>3. {tr('Check your spreadsheet', 'Revise su hoja de cálculo')}</h3>
+          <p>{tr('Upload the filled-in template to find and fix mistakes, missing income limits and homes whose affordability ends soon.', 'Suba la plantilla llena para encontrar y corregir errores, límites de ingreso faltantes y viviendas cuya asequibilidad termina pronto.')}</p>
+          <span className="card-cta">{tr('Check a file →', 'Revisar un archivo →')}</span>
         </a>
         <a className="card" href="#/costs">
-          <h3>4. Show the true monthly cost</h3>
-          <p>Estimate rent or mortgage plus utilities, taxes and fees, and compare it to a household's income.</p>
-          <span className="card-cta">Monthly cost calculator →</span>
+          <h3>4. {tr('Show the true monthly cost', 'Muestre el costo mensual real')}</h3>
+          <p>{tr("Estimate rent or mortgage plus utilities, taxes and fees, and compare it to a household's income.", 'Estime la renta o hipoteca más servicios, impuestos y cuotas, y compárela con el ingreso del hogar.')}</p>
+          <span className="card-cta">{tr('Monthly cost calculator →', 'Calculadora de costo mensual →')}</span>
         </a>
       </div>
 
@@ -78,9 +90,9 @@ export function AffordableKit() {
           <table className="table wrap">
             <thead>
               <tr>
-                <th>Column name</th>
-                <th>What it means</th>
-                <th>Type of answer</th>
+                <th scope="col">Column name</th>
+                <th scope="col">What it means</th>
+                <th scope="col">Type of answer</th>
               </tr>
             </thead>
             <tbody>

@@ -1,50 +1,50 @@
 import { useState } from 'react';
-import { GUIDES, type ToolId } from './guides';
+import type { ToolId } from './guides';
+import { guideFor } from './guides-es';
+import { useTr, useUi } from './i18n';
+import { readStored, writeStored } from './storage';
 
-const KEY = 'ahd-guide-collapsed';
+const KEY = 'guide-collapsed';
 
-function readCollapsed(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '[]') as string[];
-  } catch {
-    return [];
-  }
-}
-
-/** "How to use this" box shown at the top of every tool. Remembers if the person hid it. */
+/** "How to use this" box at the top of every tool. Remembers if the person hid it. */
 export function Guide({ id }: { id: ToolId }) {
-  const g = GUIDES[id];
-  const [open, setOpen] = useState(() => !readCollapsed().includes(id));
+  const ui = useUi();
+  const tr = useTr();
+  const g = guideFor(id, ui);
+  const [open, setOpen] = useState(() => !(readStored<string[]>(KEY) ?? []).includes(id));
   const narrow = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1000px)').matches;
 
   const toggle = () => {
     const next = !open;
     setOpen(next);
-    try {
-      const set = new Set(readCollapsed());
-      if (next) set.delete(id);
-      else set.add(id);
-      localStorage.setItem(KEY, JSON.stringify([...set]));
-    } catch {
-      /* storage unavailable: ignore */
-    }
+    const set = new Set(readStored<string[]>(KEY) ?? []);
+    if (next) set.delete(id);
+    else set.add(id);
+    writeStored(KEY, [...set]);
   };
 
   return (
-    <section className={`guide ${open ? 'open' : ''}`} aria-label={`How to use ${g.title}`}>
+    <section className={`guide ${open ? 'open' : ''}`} aria-labelledby="page-title">
       <div className="guide-head">
         <div>
-          <h1 className="guide-title">{g.title}</h1>
+          <h1 className="guide-title" id="page-title">
+            {g.title}
+          </h1>
           <p className="guide-lead">{g.oneLiner}</p>
         </div>
-        <button className="btn link" onClick={toggle} aria-expanded={open}>
-          {open ? 'Hide instructions' : 'How to use this'}
-        </button>
+        <div className="row no-print">
+          <button type="button" className="btn link" onClick={() => window.print()}>
+            {tr('Print', 'Imprimir')}
+          </button>
+          <button type="button" className="btn link" onClick={toggle} aria-expanded={open}>
+            {open ? tr('Hide instructions', 'Ocultar instrucciones') : tr('How to use this', 'Cómo usar esto')}
+          </button>
+        </div>
       </div>
       {open && (
-        <div className="guide-body">
+        <div className="guide-body no-print">
           <div>
-            <h2 className="guide-sub">How to use it</h2>
+            <h2 className="guide-sub">{tr('How to use it', 'Cómo usarlo')}</h2>
             <ol className="steps">
               {g.steps.map((s, i) => (
                 <li key={i}>{s}</li>
@@ -53,14 +53,14 @@ export function Guide({ id }: { id: ToolId }) {
             {g.example && <p className="small muted">{g.example}</p>}
           </div>
           <details className="guide-extra" open={!narrow}>
-            <summary>More about this tool</summary>
-            <h2 className="guide-sub">Who it's for</h2>
+            <summary>{tr('More about this tool', 'Más sobre esta herramienta')}</summary>
+            <h2 className="guide-sub">{tr("Who it's for", 'Para quién es')}</h2>
             <p className="small">{g.who}</p>
-            <h2 className="guide-sub">What you get</h2>
+            <h2 className="guide-sub">{tr('What you get', 'Qué obtiene')}</h2>
             <p className="small">{g.youGet}</p>
             {g.words && (
               <>
-                <h2 className="guide-sub">Words to know</h2>
+                <h2 className="guide-sub">{tr('Words to know', 'Palabras clave')}</h2>
                 <dl className="glossary compact">
                   {g.words.map(([t, d]) => (
                     <div key={t}>

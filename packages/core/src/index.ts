@@ -13,3 +13,4 @@ export * from './affordability.js';
 export * from './costs.js';
 export * from './income-limits.js';
 export * from './finder.js';
+export * from './fixes.js';

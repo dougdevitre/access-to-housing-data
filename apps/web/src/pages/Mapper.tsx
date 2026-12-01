@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { applyMapping, parseCsv, suggestMappings, toCsv, type DataRecord, type SchemaIndex } from '@access-to-housing-data/core';
 import { download } from '../util';
+import { FileDrop } from '../FileDrop';
+import { downloadTable } from '../files';
 
 const REASON_LABEL: Record<string, string> = {
   exact: 'Exact match',
@@ -59,12 +61,17 @@ export function Mapper({ index }: { index: SchemaIndex }) {
             {index.resourceNames.map((r) => <option key={r}>{r}</option>)}
           </select>
         </label>
-        <label className="drop">
-          <input type="file" accept=".csv,.json" onChange={async (e) => { const f = e.target.files?.[0]; if (f) load(f.name, await f.text()); }} />
-          <strong>Choose your spreadsheet (CSV)</strong>
-          <span className="muted small">from your MLS or CRM · stays in your browser</span>
-        </label>
-        <button className="btn link" onClick={() => load('sample-export.csv', SAMPLE)}>Try a sample export</button>
+        <FileDrop
+          onLoad={(t) => {
+            if (!t.records.length) return setError('No rows found');
+            setRows(t.records.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v == null ? '' : String(v)]))));
+            setName(t.name);
+            setOverrides({});
+            setError(null);
+          }}
+          onError={setError}
+        />
+        <button type="button" className="btn link" onClick={() => load('example-export.csv', SAMPLE)}>Try an example</button>
         <p className="muted small">
           Suggestions are a starting point. Check each one before you use the converted file.
         </p>
@@ -85,7 +92,8 @@ export function Mapper({ index }: { index: SchemaIndex }) {
               </div>
               <div className="row">
                 <button className="btn" onClick={() => download(`${base}-mapping.json`, JSON.stringify(mapping, null, 2), 'application/json')}>Save matches for next time</button>
-                <button className="btn" onClick={() => download(`${base}-standard.csv`, toCsv(converted()), 'text/csv')}>Download converted CSV</button>
+                <button className="btn" onClick={() => void downloadTable(`${base}-standard`, converted(), 'xlsx')}>Excel</button>
+                <button className="btn" onClick={() => download(`${base}-standard.csv`, toCsv(converted()), 'text/csv')}>CSV</button>
                 <button className="btn primary" onClick={() => download(`${base}-standard.json`, JSON.stringify(converted(), null, 2), 'application/json')}>JSON</button>
               </div>
             </div>

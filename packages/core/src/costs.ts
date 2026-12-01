@@ -59,19 +59,20 @@ export function burdenLevel(percent: number): BurdenLevel {
   return percent > 50 ? 'severely-cost-burdened' : percent > 30 ? 'cost-burdened' : 'affordable';
 }
 
-export function calculateMonthlyCost(input: CostInput): CostResult {
+export function calculateMonthlyCost(input: CostInput, lang: 'en' | 'es' = 'en'): CostResult {
+  const es = lang === 'es';
   const lines: CostResult['lines'] = [];
   if (input.mode === 'rent') {
-    lines.push({ label: 'Rent', monthly: n(input.rentMonthly) });
+    lines.push({ label: es ? 'Renta' : 'Rent', monthly: n(input.rentMonthly) });
   } else {
     const loan = Math.max(0, n(input.price) - n(input.downPayment));
-    lines.push({ label: 'Mortgage (principal and interest)', monthly: monthlyMortgagePayment(loan, n(input.interestRatePct), n(input.termYears) || 30) });
-    lines.push({ label: 'Property tax', monthly: n(input.propertyTaxAnnual) / 12 });
-    lines.push({ label: 'Home insurance', monthly: n(input.insuranceAnnual) / 12 });
+    lines.push({ label: es ? 'Hipoteca (capital e intereses)' : 'Mortgage (principal and interest)', monthly: monthlyMortgagePayment(loan, n(input.interestRatePct), n(input.termYears) || 30) });
+    lines.push({ label: es ? 'Impuesto predial' : 'Property tax', monthly: n(input.propertyTaxAnnual) / 12 });
+    lines.push({ label: es ? 'Seguro de vivienda' : 'Home insurance', monthly: n(input.insuranceAnnual) / 12 });
   }
-  if (n(input.hoaMonthly)) lines.push({ label: 'HOA / association fee', monthly: n(input.hoaMonthly) });
-  lines.push({ label: 'Utilities you pay', monthly: n(input.utilitiesMonthly) });
-  if (n(input.otherMonthly)) lines.push({ label: 'Other housing costs', monthly: n(input.otherMonthly) });
+  if (n(input.hoaMonthly)) lines.push({ label: es ? 'Cuota de la asociación (HOA)' : 'HOA / association fee', monthly: n(input.hoaMonthly) });
+  lines.push({ label: es ? 'Servicios que usted paga' : 'Utilities you pay', monthly: n(input.utilitiesMonthly) });
+  if (n(input.otherMonthly)) lines.push({ label: es ? 'Otros costos de vivienda' : 'Other housing costs', monthly: n(input.otherMonthly) });
 
   const totalMonthly = lines.reduce((a, l) => a + l.monthly, 0);
   const incomeMonthly = n(input.householdIncomeAnnual) / 12;
@@ -79,8 +80,15 @@ export function calculateMonthlyCost(input: CostInput): CostResult {
   const level = percentOfIncome === null ? null : burdenLevel(percentOfIncome);
   const affordableMonthlyAt30 = incomeMonthly * 0.3;
 
-  const summary =
-    percentOfIncome === null
+  const summary = es
+    ? percentOfIncome === null
+      ? `Costo estimado de vivienda: ${money(totalMonthly)} al mes. Agregue el ingreso del hogar para ver si es asequible.`
+      : level === 'affordable'
+        ? `Alrededor del ${Math.round(percentOfIncome)}% del ingreso se destina a vivienda. Está dentro de la guía del 30%.`
+        : level === 'cost-burdened'
+          ? `Alrededor del ${Math.round(percentOfIncome)}% del ingreso se destina a vivienda. Más del 30% se considera carga de costo. Para quedarse en el 30%, el costo total debería ser de unos ${money(affordableMonthlyAt30)} al mes.`
+          : `Alrededor del ${Math.round(percentOfIncome)}% del ingreso se destina a vivienda. Más del 50% se considera carga de costo severa. Para quedarse en el 30%, el costo total debería ser de unos ${money(affordableMonthlyAt30)} al mes.`
+    : percentOfIncome === null
       ? `Estimated housing cost: ${money(totalMonthly)} a month. Add household income to see if it's affordable.`
       : level === 'affordable'
         ? `About ${Math.round(percentOfIncome)}% of income goes to housing. That's within the 30% guideline.`

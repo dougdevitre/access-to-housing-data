@@ -38,6 +38,16 @@ export const FAIR_HOUSING_SOURCES: Record<FairHousingSource, { title: string; ur
   },
 };
 
+export const CATEGORY_LABELS_ES: Record<FairHousingCategory, string> = {
+  'familial-status': 'Estado familiar',
+  religion: 'Religión',
+  'race-color-national-origin': 'Raza, color u origen nacional',
+  sex: 'Sexo',
+  disability: 'Discapacidad',
+  steering: 'Posible direccionamiento',
+  'source-of-income': 'Fuente de ingresos (leyes estatales y locales)',
+};
+
 export const CATEGORY_LABELS: Record<FairHousingCategory, string> = {
   'familial-status': 'Familial status',
   religion: 'Religion',
@@ -50,6 +60,7 @@ export const CATEGORY_LABELS: Record<FairHousingCategory, string> = {
 
 interface Rule {
   id: string;
+  es?: { message: string; suggestion: string };
   category: FairHousingCategory;
   level: FairHousingLevel;
   source: FairHousingSource;
@@ -68,6 +79,7 @@ const RULES: Rule[] = [
   // ---- Familial status ----
   {
     id: 'no-children',
+    es: { message: 'Excluye a niños; es una limitación explícita por estado familiar.', suggestion: 'Elimínelo. Describa la propiedad (por ejemplo, "apartamento de dos recámaras en el segundo piso").' },
     category: 'familial-status',
     level: 'likely',
     source: 'hud-1995',
@@ -77,6 +89,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'adults-only',
+    es: { message: 'Indica preferencia por adultos, lo que HUD considera una limitación por estado familiar.', suggestion: 'Elimínelo, salvo que la propiedad califique como vivienda para personas mayores (confirme la exención primero).' },
     category: 'familial-status',
     level: 'likely',
     source: 'hud-1995',
@@ -86,6 +99,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'singles-couples',
+    es: { message: 'Expresa preferencia por personas solteras o parejas, lo que HUD considera una preferencia por estado familiar.', suggestion: 'Describa el espacio (por ejemplo, "apartamento de una recámara de bajo mantenimiento").' },
     category: 'familial-status',
     level: 'likely',
     source: 'hud-1995',
@@ -95,6 +109,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'mature-persons',
+    es: { message: 'Indica una preferencia por edad o estado familiar.', suggestion: 'Elimínelo, salvo que la propiedad califique como vivienda para personas mayores.' },
     category: 'familial-status',
     level: 'likely',
     source: 'hud-1995',
@@ -104,6 +119,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'child-limits',
+    es: { message: 'Limita el número o la edad de los niños, lo que HUD considera una limitación por estado familiar.', suggestion: 'Elimínelo. Las normas de ocupación, si existen, deben aplicarse de forma neutral y no como límites a niños.' },
     category: 'familial-status',
     level: 'likely',
     source: 'hud-1995',
@@ -113,6 +129,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'older-persons',
+    es: { message: 'Texto con restricción de edad. La vivienda para personas mayores puede estar exenta, pero el anunciante debe cumplir las condiciones.', suggestion: 'Manténgalo solo si la comunidad califica como vivienda para personas mayores; confírmelo antes de publicar.' },
     category: 'familial-status',
     level: 'review',
     source: 'hud-1995',
@@ -124,6 +141,7 @@ const RULES: Rule[] = [
   // ---- Religion ----
   {
     id: 'religion-exclusion',
+    es: { message: 'Exclusión religiosa explícita.', suggestion: 'Elimínelo.' },
     category: 'religion',
     level: 'likely',
     source: 'hud-1995',
@@ -133,6 +151,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'religion-preference',
+    es: { message: 'Describe una preferencia religiosa para compradores, inquilinos o la vivienda (HUD cita "Christian home" como ejemplo).', suggestion: 'Elimínelo. Describir instalaciones (por ejemplo, "cocina kosher" o "capilla en el lugar") generalmente es aceptable.' },
     category: 'religion',
     level: 'likely',
     source: 'hud-1995',
@@ -144,6 +163,7 @@ const RULES: Rule[] = [
   // ---- Race, color, national origin ----
   {
     id: 'color-preference',
+    es: { message: 'Términos raciales que describen a residentes, vecinos o el vecindario (HUD cita "white family home").', suggestion: 'Elimínelo. Describa la propiedad, no a las personas.' },
     category: 'race-color-national-origin',
     level: 'likely',
     source: 'hud-1995',
@@ -153,6 +173,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'ethnic-preference',
+    es: { message: 'Términos étnicos o de origen nacional que describen a residentes, vecinos o el vecindario.', suggestion: 'Elimínelo. Describa la propiedad, no a las personas.' },
     category: 'race-color-national-origin',
     level: 'likely',
     source: 'hud-1995',
@@ -162,6 +183,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'origin-exclusion',
+    es: { message: 'Exclusión explícita por raza, color u origen nacional (HUD cita "no Irish").', suggestion: 'Elimínelo.' },
     category: 'race-color-national-origin',
     level: 'likely',
     source: 'hud-1995',
@@ -171,6 +193,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'language-requirement',
+    es: { message: 'Exigir un idioma puede indicar preferencia por origen nacional.', suggestion: 'Elimínelo, o describa de forma neutral la necesidad real, si existe.' },
     category: 'race-color-national-origin',
     level: 'review',
     source: 'industry-practice',
@@ -182,6 +205,7 @@ const RULES: Rule[] = [
   // ---- Sex ----
   {
     id: 'sex-preference',
+    es: { message: 'Preferencia o limitación explícita por sexo. HUD indica que los anuncios de vivienda compartida (por ejemplo, "se busca compañera de cuarto") pueden estar exentos.', suggestion: 'Elimínelo, salvo que sea un anuncio de vivienda compartida que califique para la exención.' },
     category: 'sex',
     level: 'likely',
     source: 'hud-1995',
@@ -193,6 +217,7 @@ const RULES: Rule[] = [
   // ---- Disability ----
   {
     id: 'disability-exclusion',
+    es: { message: 'Exclusión o limitación explícita por discapacidad (HUD cita "no wheelchairs").', suggestion: 'Elimínelo. Describir características está bien (por ejemplo, "cuarto piso sin elevador" o "rampa para silla de ruedas").' },
     category: 'disability',
     level: 'likely',
     source: 'hud-1995',
@@ -204,6 +229,7 @@ const RULES: Rule[] = [
   // ---- Source of income (state and local laws; not a federal protected class) ----
   {
     id: 'source-of-income',
+    es: { message: 'Rechaza a personas según de dónde viene el dinero de la renta (por ejemplo, un vale de vivienda). La ley federal de Vivienda Justa no lo cubre, pero muchos estados y ciudades lo prohíben.', suggestion: 'Revise la ley de su estado y ciudad. Si evalúa a inquilinos, indique criterios que apliquen a todos, como una proporción ingreso-renta que cuente los pagos del vale.' },
     category: 'source-of-income',
     level: 'review',
     source: 'hud-source-of-income',
@@ -217,6 +243,7 @@ const RULES: Rule[] = [
   // ---- Steering (industry practice, not in the 1995 memo) ----
   {
     id: 'neighborhood-character',
+    es: { message: 'Describe el vecindario o a sus residentes de una forma que puede interpretarse como direccionamiento (steering).', suggestion: 'Use datos verificables (por ejemplo, el nombre del vecindario o la distancia a servicios).' },
     category: 'steering',
     level: 'review',
     source: 'industry-practice',
@@ -226,6 +253,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'school-quality',
+    es: { message: 'Las afirmaciones subjetivas sobre la calidad de las escuelas suelen desaconsejarse porque pueden funcionar como direccionamiento.', suggestion: 'Indique el distrito escolar y deje que los compradores lo investiguen.' },
     category: 'steering',
     level: 'review',
     source: 'industry-practice',
@@ -269,7 +297,10 @@ export interface FairHousingResult {
 export const FAIR_HOUSING_DISCLAIMER =
   'Educational tool, not legal advice. It checks wording against federal guidance only; state and local laws may protect additional classes, and context matters. A clean result does not mean an ad is compliant.';
 
-export function checkFairHousing(text: string): FairHousingResult {
+export const FAIR_HOUSING_DISCLAIMER_ES =
+  'Herramienta educativa, no es asesoría legal. Revisa el texto según la guía federal; las leyes estatales y locales pueden proteger más grupos y el contexto importa. Un resultado sin alertas no significa que el anuncio cumpla la ley.';
+
+export function checkFairHousing(text: string, lang: 'en' | 'es' = 'en'): FairHousingResult {
   // Mask acceptable phrases with spaces (same length, so offsets stay aligned).
   let masked = text;
   for (const phrase of ACCEPTABLE_PHRASES) {
@@ -291,8 +322,8 @@ export function checkFairHousing(text: string): FairHousingResult {
         start,
         end,
         match: text.slice(start, end),
-        message: rule.message,
-        suggestion: rule.suggestion,
+        message: lang === 'es' && rule.es ? rule.es.message : rule.message,
+        suggestion: lang === 'es' && rule.es ? rule.es.suggestion : rule.suggestion,
       });
     }
   }
@@ -301,6 +332,6 @@ export function checkFairHousing(text: string): FairHousingResult {
     findings,
     likely: findings.filter((f) => f.level === 'likely').length,
     review: findings.filter((f) => f.level === 'review').length,
-    disclaimer: FAIR_HOUSING_DISCLAIMER,
+    disclaimer: lang === 'es' ? FAIR_HOUSING_DISCLAIMER_ES : FAIR_HOUSING_DISCLAIMER,
   };
 }

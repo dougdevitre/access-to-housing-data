@@ -86,7 +86,28 @@ export interface FinderOptions {
   updated: string;
   /** base64 SHA-256 of FINDER_SCRIPT, for the page's Content-Security-Policy. */
   scriptHash?: string;
+  /** Page language. Default English. */
+  lang?: 'en' | 'es';
 }
+
+const FINDER_TEXT = {
+  en: {
+    qualifyLegend: 'Check if you may qualify (optional)', people: 'People in your household', choose: 'Choose', income: 'Yearly household income (before taxes)',
+    onlyMine: 'Only show homes I may qualify for', private: 'Nothing you type here is saved or sent anywhere.', maxRent: 'Highest monthly rent', any: 'Any',
+    beds: 'Bedrooms (at least)', vouchersF: 'Accepts housing vouchers', accessibleF: 'Accessible features', openF: 'Open to applications now', clear: 'Clear filters',
+    updated: 'Updated', questions: 'Questions?', footer: 'Listings are provided by {org}. Income limits and availability change; always confirm with the property before applying. This is equal housing opportunity information.',
+    madeWith: 'Made with', filters: 'Filter homes', homes: 'Homes', eg: 'e.g. 32000',
+    t: { limits: 'Income limits', estimated: 'estimated', hud: 'HUD published', confirm: 'Always confirm eligibility with the property.', perMonth: '/month', studio: 'Studio', bed: 'bed', bath: 'bath', incomeLimit: 'Income limit', vouchers: 'Accepts vouchers', accessible: 'Accessible features', mayQualify: 'You may qualify', above: 'Income may be above the limit', limitFor: 'Limit for a household of {n}: {v} a year.', program: 'Program', designated: 'Designated for', accessibility: 'Accessibility', apply: 'How to apply', map: 'Map', managedBy: 'Managed by', count: '{a} of {b} homes', none: 'No homes match these filters. Try removing one.', wait: {} as Record<string, string> },
+  },
+  es: {
+    qualifyLegend: 'Vea si podría calificar (opcional)', people: 'Personas en su hogar', choose: 'Elija', income: 'Ingreso anual del hogar (antes de impuestos)',
+    onlyMine: 'Mostrar solo viviendas para las que podría calificar', private: 'Nada de lo que escriba aquí se guarda ni se envía.', maxRent: 'Renta mensual máxima', any: 'Cualquiera',
+    beds: 'Recámaras (mínimo)', vouchersF: 'Acepta vales de vivienda', accessibleF: 'Características accesibles', openF: 'Aceptando solicitudes ahora', clear: 'Borrar filtros',
+    updated: 'Actualizado', questions: '¿Preguntas?', footer: 'Las viviendas son publicadas por {org}. Los límites de ingreso y la disponibilidad cambian; confirme siempre con la propiedad antes de solicitar. Esta es información de igualdad de oportunidades de vivienda.',
+    madeWith: 'Hecho con', filters: 'Filtrar viviendas', homes: 'Viviendas', eg: 'p. ej. 32000',
+    t: { limits: 'Límites de ingreso', estimated: 'estimados', hud: 'publicados por HUD', confirm: 'Confirme siempre su elegibilidad con la propiedad.', perMonth: '/mes', studio: 'Estudio', bed: 'rec.', bath: 'baño', incomeLimit: 'Límite de ingreso', vouchers: 'Acepta vales', accessible: 'Características accesibles', mayQualify: 'Podría calificar', above: 'Su ingreso podría superar el límite', limitFor: 'Límite para un hogar de {n}: {v} al año.', program: 'Programa', designated: 'Designado para', accessibility: 'Accesibilidad', apply: 'Cómo solicitar', map: 'Mapa', managedBy: 'Administrado por', count: '{a} de {b} viviendas', none: 'Ninguna vivienda coincide con estos filtros. Quite alguno.', wait: { 'Available Now': 'Disponible ahora', 'Waitlist Open': 'Lista de espera abierta', 'Waitlist Closed': 'Lista de espera cerrada', Lottery: 'Sorteo' } as Record<string, string> },
+  },
+};
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -97,7 +118,7 @@ export const safeJson = (v: unknown) =>
 /** The finder's runtime. Constant, so its hash can be allowed by a Content-Security-Policy. */
 export const FINDER_SCRIPT = `(function(){
 var D=JSON.parse(document.getElementById('finder-data').textContent);
-var L=D.listings,P=D.profile;
+var L=D.listings,P=D.profile,T=D.t;
 var $=function(id){return document.getElementById(id)};
 function sz(t,n){if(!t)return null;if(n<=8)return t[n-1];return t[3]*(1.32+0.08*(n-8));}
 function limit(pct,n){if(!P)return null;if(pct===30&&P.extremelyLow30)return sz(P.extremelyLow30,n);if(pct===80&&P.low80)return sz(P.low80,n);var v=sz(P.veryLow50,n);return v*(pct/50);}
@@ -105,7 +126,7 @@ function money(v){return '$'+Math.round(v).toLocaleString('en-US');}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function badge(text,cls){return el('span','badge'+(cls?' '+cls:''),text);}
 if(!P){$('household').hidden=true;}
-else{$('limits-note').textContent='Income limits: '+P.areaName+', '+P.year+(P.source==='estimate'?' (estimated)':' (HUD published)')+'. Always confirm eligibility with the property.';}
+else{$('limits-note').textContent=T.limits+': '+P.areaName+', '+P.year+(P.source==='estimate'?' ('+T.estimated+')':' ('+T.hud+')')+'. '+T.confirm;}
 function render(){
  var size=+$('f-size').value||0,inc=+$('f-income').value||0,maxRent=+$('f-rent').value||0,beds=+$('f-beds').value||0;
  var vouch=$('f-vouchers').checked,acc=$('f-accessible').checked,open=$('f-open').checked,mine=$('f-mine').checked;
@@ -124,32 +145,32 @@ function render(){
   var c=el('article','card');
   var head=el('div','card-head');
   var t=el('div');t.appendChild(el('h3',null,h.address));if(h.city)t.appendChild(el('div','muted',h.city));head.appendChild(t);
-  if(h.monthlyCost){var p=el('div','price');p.appendChild(document.createTextNode(money(h.monthlyCost)));if(h.isRental)p.appendChild(el('span','muted',' /month'));head.appendChild(p);}
+  if(h.monthlyCost){var p=el('div','price');p.appendChild(document.createTextNode(money(h.monthlyCost)));if(h.isRental)p.appendChild(el('span','muted',' '+T.perMonth));head.appendChild(p);}
   c.appendChild(head);
   var b=el('div','badges');
-  if(h.bedrooms!=null)b.appendChild(badge(h.bedrooms===0?'Studio':h.bedrooms+' bed'));
-  if(h.bathrooms!=null)b.appendChild(badge(h.bathrooms+' bath'));
-  if(h.amiPercent)b.appendChild(badge('Income limit: '+h.amiPercent+'% AMI'));
-  if(h.vouchers===true)b.appendChild(badge('Accepts vouchers','good'));
-  if(h.accessible)b.appendChild(badge('Accessible features','good'));
-  if(h.waitlist)b.appendChild(badge(h.waitlist,h.waitlist==='Waitlist Closed'?'warn':'info'));
-  if(q===true)b.appendChild(badge('You may qualify','good strong'));
-  if(q===false)b.appendChild(badge('Income may be above the limit','warn'));
+  if(h.bedrooms!=null)b.appendChild(badge(h.bedrooms===0?T.studio:h.bedrooms+' '+T.bed));
+  if(h.bathrooms!=null)b.appendChild(badge(h.bathrooms+' '+T.bath));
+  if(h.amiPercent)b.appendChild(badge(T.incomeLimit+': '+h.amiPercent+'% AMI'));
+  if(h.vouchers===true)b.appendChild(badge(T.vouchers,'good'));
+  if(h.accessible)b.appendChild(badge(T.accessible,'good'));
+  if(h.waitlist)b.appendChild(badge(T.wait[h.waitlist]||h.waitlist,h.waitlist==='Waitlist Closed'?'warn':'info'));
+  if(q===true)b.appendChild(badge(T.mayQualify,'good strong'));
+  if(q===false)b.appendChild(badge(T.above,'warn'));
   c.appendChild(b);
-  if(q!==null&&P){c.appendChild(el('p','small muted','Limit for a household of '+size+': '+money(limit(h.amiPercent,size))+' a year.'));}
-  if(h.programs.length)c.appendChild(el('p','small','Program: '+h.programs.join(', ')));
-  if(h.populationServed.length&&!(h.populationServed.length===1&&h.populationServed[0]==='General'))c.appendChild(el('p','small','Designated for: '+h.populationServed.join(', ')));
-  if(h.accessibilityFeatures.length)c.appendChild(el('p','small','Accessibility: '+h.accessibilityFeatures.slice(0,6).join(', ')));
+  if(q!==null&&P){c.appendChild(el('p','small muted',T.limitFor.replace('{n}',size).replace('{v}',money(limit(h.amiPercent,size)))));}
+  if(h.programs.length)c.appendChild(el('p','small',T.program+': '+h.programs.join(', ')));
+  if(h.populationServed.length&&!(h.populationServed.length===1&&h.populationServed[0]==='General'))c.appendChild(el('p','small',T.designated+': '+h.populationServed.join(', ')));
+  if(h.accessibilityFeatures.length)c.appendChild(el('p','small',T.accessibility+': '+h.accessibilityFeatures.slice(0,6).join(', ')));
   if(h.remarks)c.appendChild(el('p',null,h.remarks));
   var a=el('div','actions');
-  if(h.applyUrl){var l=el('a','btn','How to apply');l.href=h.applyUrl;l.target='_blank';l.rel='noopener noreferrer';a.appendChild(l);}
-  if(h.lat!=null&&h.lng!=null){var m=el('a','btn ghost','Map');m.href='https://www.openstreetmap.org/?mlat='+h.lat+'&mlon='+h.lng+'#map=16/'+h.lat+'/'+h.lng;m.target='_blank';m.rel='noopener noreferrer';a.appendChild(m);}
-  if(h.organization)a.appendChild(el('span','muted small','Managed by '+h.organization));
+  if(h.applyUrl){var l=el('a','btn',T.apply);l.href=h.applyUrl;l.target='_blank';l.rel='noopener noreferrer';a.appendChild(l);}
+  if(h.lat!=null&&h.lng!=null){var m=el('a','btn ghost',T.map);m.href='https://www.openstreetmap.org/?mlat='+h.lat+'&mlon='+h.lng+'#map=16/'+h.lat+'/'+h.lng;m.target='_blank';m.rel='noopener noreferrer';a.appendChild(m);}
+  if(h.organization)a.appendChild(el('span','muted small',T.managedBy+' '+h.organization));
   c.appendChild(a);
   out.appendChild(c);
  });
- $('count').textContent=shown+' of '+L.length+(L.length===1?' home':' homes');
- if(!shown)out.appendChild(el('p','empty','No homes match these filters. Try removing one.'));
+ $('count').textContent=T.count.replace('{a}',shown).replace('{b}',L.length);
+ if(!shown)out.appendChild(el('p','empty',T.none));
 }
 ['f-size','f-income','f-rent','f-beds','f-vouchers','f-accessible','f-open','f-mine'].forEach(function(id){$(id).addEventListener('input',render);$(id).addEventListener('change',render);});
 $('filters').addEventListener('submit',function(e){e.preventDefault();});
@@ -180,12 +201,14 @@ a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{ou
 @media print{form,.actions{display:none}body{background:#fff}.card{break-inside:avoid}}`;
 
 export function buildFinderHtml(o: FinderOptions): string {
+  const lang = o.lang ?? 'en';
+  const X = FINDER_TEXT[lang];
   const csp = o.scriptHash
     ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${o.scriptHash}'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">`
     : '';
   const sizes = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}">${n}</option>`).join('');
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -197,38 +220,37 @@ ${csp}
 <body>
 <header>
 <h1>${escapeHtml(o.title)}</h1>
-<div class="muted">${escapeHtml(o.organization)} · Updated ${escapeHtml(o.updated)}${o.contact ? ` · Questions? ${escapeHtml(o.contact)}` : ''}</div>
+<div class="muted">${escapeHtml(o.organization)} · ${X.updated} ${escapeHtml(o.updated)}${o.contact ? ` · ${X.questions} ${escapeHtml(o.contact)}` : ''}</div>
 </header>
 <main>
-<form id="filters" aria-label="Filter homes">
+<form id="filters" aria-label="${X.filters}">
 <fieldset id="household">
-<legend>Check if you may qualify (optional)</legend>
+<legend>${X.qualifyLegend}</legend>
 <div class="row">
-<label>People in your household<select id="f-size"><option value="">Choose</option>${sizes}</select></label>
-<label>Yearly household income (before taxes)<input id="f-income" type="number" min="0" step="100" inputmode="numeric" placeholder="e.g. 32000"></label>
+<label>${X.people}<select id="f-size"><option value="">${X.choose}</option>${sizes}</select></label>
+<label>${X.income}<input id="f-income" type="number" min="0" step="100" inputmode="numeric" placeholder="${X.eg}"></label>
 </div>
-<div class="checks"><label><input id="f-mine" type="checkbox"> Only show homes I may qualify for</label></div>
-<p class="small muted" style="margin:6px 0 0">Nothing you type here is saved or sent anywhere.</p>
+<div class="checks"><label><input id="f-mine" type="checkbox"> ${X.onlyMine}</label></div>
+<p class="small muted" style="margin:6px 0 0">${X.private}</p>
 </fieldset>
 <div class="row">
-<label>Highest monthly rent<input id="f-rent" type="number" min="0" step="25" inputmode="numeric" placeholder="Any"></label>
-<label>Bedrooms (at least)<select id="f-beds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+<label>${X.maxRent}<input id="f-rent" type="number" min="0" step="25" inputmode="numeric" placeholder="${X.any}"></label>
+<label>${X.beds}<select id="f-beds"><option value="">${X.any}</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
 </div>
 <div class="checks">
-<label><input id="f-vouchers" type="checkbox"> Accepts housing vouchers</label>
-<label><input id="f-accessible" type="checkbox"> Accessible features</label>
-<label><input id="f-open" type="checkbox"> Open to applications now</label>
+<label><input id="f-vouchers" type="checkbox"> ${X.vouchersF}</label>
+<label><input id="f-accessible" type="checkbox"> ${X.accessibleF}</label>
+<label><input id="f-open" type="checkbox"> ${X.openF}</label>
 </div>
-<div><button type="button" id="f-reset" class="btn ghost">Clear filters</button></div>
+<div><button type="button" id="f-reset" class="btn ghost">${X.clear}</button></div>
 </form>
 <div class="bar"><strong id="count" aria-live="polite"></strong><span class="small muted" id="limits-note"></span></div>
-<section id="results" aria-label="Homes"></section>
+<section id="results" aria-label="${X.homes}"></section>
 </main>
 <footer>
-Listings are provided by ${escapeHtml(o.organization)}. Income limits and availability change; always confirm with the property before applying.
-This is equal housing opportunity information. Made with <a href="https://housing-data.dougdevitre.org" target="_blank" rel="noopener noreferrer">Access To Housing Data</a>.
+${X.footer.replace('{org}', escapeHtml(o.organization))} ${X.madeWith} <a href="https://housing-data.dougdevitre.org" target="_blank" rel="noopener noreferrer">Access To Housing Data</a>.
 </footer>
-<script id="finder-data" type="application/json">${safeJson({ listings: o.listings, profile: o.profile ?? null })}</script>
+<script id="finder-data" type="application/json">${safeJson({ listings: o.listings, profile: o.profile ?? null, t: X.t })}</script>
 <script>${FINDER_SCRIPT}</script>
 </body>
 </html>`;

@@ -1,6 +1,7 @@
 /** Plain-language help for each tool. Written for someone who has never seen a data file. */
 
 export type ToolId =
+  | 'publish'
   | 'affordable'
   | 'finder'
   | 'income'
@@ -28,6 +29,8 @@ export interface Guide {
   youGet: string;
   example?: string;
   words?: Array<[string, string]>;
+  /** Extra search words for "What do you want to do?". */
+  keywords?: string;
 }
 
 export const AUDIENCES: Array<{ title: string; blurb: string; tools: ToolId[] }> = [
@@ -39,7 +42,7 @@ export const AUDIENCES: Array<{ title: string; blurb: string; tools: ToolId[] }>
   {
     title: 'Affordable housing and community development',
     blurb: 'For housing authorities, nonprofits, CDCs, land banks and housing counselors.',
-    tools: ['affordable', 'finder', 'income', 'costs'],
+    tools: ['publish', 'finder', 'income', 'costs', 'affordable'],
   },
   {
     title: 'Cleaning up a spreadsheet of listings',
@@ -54,8 +57,24 @@ export const AUDIENCES: Array<{ title: string; blurb: string; tools: ToolId[] }>
 ];
 
 export const GUIDES: Record<ToolId, Guide> = {
+  publish: {
+    id: 'publish',
+    tab: 'Publish affordable homes (guided)',
+    title: 'Publish affordable homes, step by step',
+    oneLiner: 'The guided way to go from a spreadsheet of affordable homes to a searchable page on your website, in four steps.',
+    who: 'Housing authorities, nonprofits, CDCs and cities publishing available affordable homes.',
+    steps: [
+      'Add your homes: upload your spreadsheet (Excel or CSV), start from the template, or add homes one at a time.',
+      'Fix problems: apply suggested fixes with one click, or edit values right on the page.',
+      'Add your area’s income limits so residents can check if they may qualify (optional).',
+      'Publish: preview your finder page, then download it and put it on your website.',
+    ],
+    youGet: 'A finished, checked finder page and a corrected copy of your spreadsheet. Your progress is saved in this browser.',
+    keywords: 'wizard guided start publish affordable homes units website steps',
+  },
   finder: {
     id: 'finder',
+    keywords: 'website embed page search list residents vouchers',
     tab: 'Publish a finder',
     title: 'Publish an affordable housing finder',
     oneLiner: 'Turn your affordable listings spreadsheet into a searchable page for your website, where residents can filter by rent, bedrooms, vouchers and accessibility, and check if they may qualify.',
@@ -71,6 +90,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   income: {
     id: 'income',
+    keywords: 'ami area median income limits rent limits hud lihtc eligibility qualify household',
     tab: 'Income limits',
     title: 'Income and rent limits',
     oneLiner: 'Turn your area’s HUD income limits into clear tables (income limits by household size and maximum rents by apartment size) and check where a household falls.',
@@ -89,6 +109,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   affordable: {
     id: 'affordable',
+    keywords: 'template fields income restricted program lihtc home section 8 waitlist',
     tab: 'Affordable housing kit',
     title: 'Affordable housing kit',
     oneLiner: 'Publish income-restricted and subsidized homes in one standard format that websites, MLSs and partners can all use.',
@@ -108,6 +129,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   costs: {
     id: 'costs',
+    keywords: 'calculator affordability mortgage rent budget cost burden payment',
     tab: 'Monthly cost calculator',
     title: 'Monthly cost calculator',
     oneLiner: 'See what a home really costs each month (rent or mortgage plus utilities, taxes and fees) and whether it fits a household’s income.',
@@ -126,6 +148,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   listing: {
     id: 'listing',
+    keywords: 'form create listing write enter property',
     tab: 'Write a listing',
     title: 'Write a listing',
     oneLiner: 'Fill in a property listing step by step, with the right choices for each box, and see what is still missing.',
@@ -141,6 +164,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   'fair-housing': {
     id: 'fair-housing',
+    keywords: 'discrimination ad advertising remarks words section 8 vouchers check',
     tab: 'Fair Housing check',
     title: 'Fair Housing check',
     oneLiner: 'Paste a listing description or ad and see any words that could suggest you prefer, or exclude, certain kinds of people.',
@@ -159,6 +183,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   study: {
     id: 'study',
+    keywords: 'quiz learn training practice test',
     tab: 'Practice quiz',
     title: 'Practice quiz',
     oneLiner: 'Quick multiple-choice questions to learn the standard names for listing information.',
@@ -172,6 +197,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   validate: {
     id: 'validate',
+    keywords: 'errors mistakes check spreadsheet excel csv validate fix import',
     tab: 'Check a file',
     title: 'Check a listings file',
     oneLiner: 'Upload a spreadsheet of listings and find typos, wrong formats and missing information before it causes problems.',
@@ -190,6 +216,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   map: {
     id: 'map',
+    keywords: 'columns rename convert mapping export mls crm migrate',
     tab: 'Match my columns',
     title: 'Match my columns',
     oneLiner: 'Your spreadsheet says "Beds" and "Zip". The standard says "BedroomsTotal" and "PostalCode". This tool matches them up for you.',
@@ -203,6 +230,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   explore: {
     id: 'explore',
+    keywords: 'dictionary definition field meaning lookup reso',
     tab: 'Look up a field',
     title: 'Look up a field',
     oneLiner: 'A searchable dictionary of every piece of listing information: what it means, what format it takes and which choices are allowed.',
@@ -220,6 +248,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   changes: {
     id: 'changes',
+    keywords: 'version changelog updates new fields',
     tab: "What's changed",
     title: "What's changed in the standard",
     oneLiner: 'See which listing fields and choices were added or updated in the latest version of the data standard, and when.',
@@ -233,6 +262,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   mock: {
     id: 'mock',
+    keywords: 'fake sample test data demo',
     tab: 'Sample data',
     title: 'Make sample data',
     oneLiner: 'Create realistic but completely fake listings, agents and offices for testing, demos and training.',
@@ -247,6 +277,7 @@ export const GUIDES: Record<ToolId, Guide> = {
   },
   codegen: {
     id: 'codegen',
+    keywords: 'developer typescript sql api openapi dynamodb code',
     tab: 'Code for developers',
     title: 'Code for developers',
     oneLiner: 'Generate ready-to-use code and database definitions that match the standard, so developers do not have to type 700+ fields by hand.',
@@ -268,4 +299,12 @@ export const GLOSSARY: Array<[string, string]> = [
   ['CSV', 'A plain spreadsheet file that Excel and Google Sheets can open and save.'],
   ['JSON', 'A file format used by software. Choose CSV if you plan to open the file in a spreadsheet.'],
   ['Sample (mock) data', 'Made-up records used for practice and testing. No real people or homes.'],
+];
+
+/** Menus in the top bar. */
+export const NAV_GROUPS: Array<{ id: string; en: string; es: string; tools: ToolId[] }> = [
+  { id: 'listings', en: 'Listings & ads', es: 'Anuncios', tools: ['listing', 'fair-housing', 'study'] },
+  { id: 'affordable', en: 'Affordable housing', es: 'Vivienda asequible', tools: ['publish', 'finder', 'income', 'costs', 'affordable'] },
+  { id: 'data', en: 'Data files', es: 'Archivos de datos', tools: ['validate', 'map', 'explore', 'changes'] },
+  { id: 'dev', en: 'Developers', es: 'Desarrolladores', tools: ['mock', 'codegen'] },
 ];

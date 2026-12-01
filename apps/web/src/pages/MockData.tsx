@@ -35,7 +35,7 @@ export function MockData({ index }: { index: SchemaIndex }) {
       <aside className="panel controls">
         <h2 className="panel-title">Settings</h2>
         <label className="field">
-          Resource
+          What to create
           <select value={resource} onChange={(e) => setResource(e.target.value)}>
             {index.resourceNames.map((r) => (
               <option key={r}>{r}</option>
@@ -58,11 +58,11 @@ export function MockData({ index }: { index: SchemaIndex }) {
           <input type="number" min={1} max={10000} value={count} onChange={(e) => setCount(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} />
         </label>
         <label className="field">
-          Seed <span className="muted small">same seed = same data</span>
+          Seed number <span className="muted small">use the same number to get the same data again</span>
           <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} />
         </label>
         <label className="field">
-          Optional fields filled: {fill}%
+          How much detail: {fill}%
           <input type="range" min={0} max={100} value={fill} onChange={(e) => setFill(Number(e.target.value))} />
         </label>
         <button className="btn primary block" onClick={generate}>

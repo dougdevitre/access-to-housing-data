@@ -2,6 +2,16 @@ import { useMemo, useState } from 'react';
 import { applyMapping, parseCsv, suggestMappings, toCsv, type DataRecord, type SchemaIndex } from '@access-to-housing-data/core';
 import { download } from '../util';
 
+const REASON_LABEL: Record<string, string> = {
+  exact: 'Exact match',
+  case: 'Same name',
+  normalized: 'Same name',
+  alias: 'Common name',
+  synonym: 'Known alternate name',
+  'display-name': 'Same label',
+  similar: 'Best guess, please check',
+};
+
 const SAMPLE = 'MLS #,Price,Beds,Baths,SqFt,Address,City,Zip,Year Built,Status,Remarks,Agent Email\n' +
   'SAMPLE1001,"425,000",3,2,1850,123 Juniper Ln,Cedar Hollow,10001,1998,Active,Bright updated home.,user1@example.com\n';
 
@@ -42,22 +52,21 @@ export function Mapper({ index }: { index: SchemaIndex }) {
   return (
     <div className="two-col">
       <aside className="panel controls">
-        <h2 className="panel-title">Source file</h2>
+        <h2 className="panel-title">Your file</h2>
         <label className="field">
-          Map to resource
+          What the file contains
           <select value={resource} onChange={(e) => { setResource(e.target.value); setOverrides({}); }}>
             {index.resourceNames.map((r) => <option key={r}>{r}</option>)}
           </select>
         </label>
         <label className="drop">
           <input type="file" accept=".csv,.json" onChange={async (e) => { const f = e.target.files?.[0]; if (f) load(f.name, await f.text()); }} />
-          <strong>Choose a CSV or JSON export</strong>
+          <strong>Choose your spreadsheet (CSV)</strong>
           <span className="muted small">from your MLS or CRM · stays in your browser</span>
         </label>
         <button className="btn link" onClick={() => load('sample-export.csv', SAMPLE)}>Try a sample export</button>
         <p className="muted small">
-          Suggestions use exact names, the dictionary's synonyms, display names and a list of common legacy column names. Review
-          every match before you rely on it.
+          Suggestions are a starting point. Check each one before you use the converted file.
         </p>
       </aside>
 
@@ -65,7 +74,7 @@ export function Mapper({ index }: { index: SchemaIndex }) {
         {error && <div className="notice error">{error}</div>}
         {!columns.length ? (
           <div className="empty">
-            <h2>Map your columns to standard fields</h2>
+            <h2>Match your columns to standard names</h2>
             <p className="muted">Load an export to get suggested matches, adjust them, then download the mapping or the converted data.</p>
           </div>
         ) : (
@@ -75,15 +84,15 @@ export function Mapper({ index }: { index: SchemaIndex }) {
                 <strong>{mapped} of {columns.length} columns mapped</strong> <span className="muted small">{rows.length} {rows.length === 1 ? 'row' : 'rows'} · {name}</span>
               </div>
               <div className="row">
-                <button className="btn" onClick={() => download(`${base}-mapping.json`, JSON.stringify(mapping, null, 2), 'application/json')}>Mapping JSON</button>
-                <button className="btn" onClick={() => download(`${base}-standard.csv`, toCsv(converted()), 'text/csv')}>Converted CSV</button>
-                <button className="btn primary" onClick={() => download(`${base}-standard.json`, JSON.stringify(converted(), null, 2), 'application/json')}>Converted JSON</button>
+                <button className="btn" onClick={() => download(`${base}-mapping.json`, JSON.stringify(mapping, null, 2), 'application/json')}>Save matches for next time</button>
+                <button className="btn" onClick={() => download(`${base}-standard.csv`, toCsv(converted()), 'text/csv')}>Download converted CSV</button>
+                <button className="btn primary" onClick={() => download(`${base}-standard.json`, JSON.stringify(converted(), null, 2), 'application/json')}>JSON</button>
               </div>
             </div>
             <div className="table-wrap">
               <table className="table">
                 <thead>
-                  <tr><th>Your column</th><th>Sample value</th><th>Standard field</th><th>Match</th></tr>
+                  <tr><th>Your column</th><th>Sample value</th><th>Standard name</th><th>How sure</th></tr>
                 </thead>
                 <tbody>
                   {suggestions.map((s) => {
@@ -99,7 +108,7 @@ export function Mapper({ index }: { index: SchemaIndex }) {
                             aria-label={`Standard field for ${s.source}`}
                             onChange={(e) => setOverrides((o) => ({ ...o, [s.source]: e.target.value || null }))}
                           >
-                            <option value="">— leave unmapped —</option>
+                            <option value="">— skip this column —</option>
                             {s.alternatives.length > 0 && (
                               <optgroup label="Suggestions">
                                 {s.alternatives.map((a) => <option key={`alt-${a}`} value={a}>{a}</option>)}
@@ -112,11 +121,11 @@ export function Mapper({ index }: { index: SchemaIndex }) {
                         </td>
                         <td>
                           {overridden ? (
-                            <span className="pill info">manual</span>
+                            <span className="pill info">Your choice</span>
                           ) : s.target ? (
-                            <span className={`pill ${s.confidence >= 0.85 ? 'grade-A' : 'warning'}`}>{s.reason} · {Math.round(s.confidence * 100)}%</span>
+                            <span className={`pill ${s.confidence >= 0.85 ? 'grade-A' : 'warning'}`}>{REASON_LABEL[s.reason ?? ''] ?? s.reason}</span>
                           ) : (
-                            <span className="pill">no match</span>
+                            <span className="pill">No match found</span>
                           )}
                         </td>
                       </tr>

@@ -8,7 +8,27 @@ Part of the **Access To** civic tech initiative.
 
 > Not affiliated with, endorsed by, or certified by RESO. See [NOTICE.md](NOTICE.md).
 
-## What's included
+## Which tool should I use?
+
+**Live site:** https://access-to-housing-data.vercel.app (free, no account, your files stay on your computer)
+
+| If you want to… | Use | What you'll get |
+|---|---|---|
+| Write a listing and make sure nothing important is missing | **Write a listing** | A completed listing with a 0–100 score and a list of what's still missing |
+| Make sure an ad or description doesn't break Fair Housing rules | **Fair Housing check** | Risky phrases highlighted, with the reason and a suggested rewording |
+| Find mistakes in a spreadsheet of listings before importing it | **Check a file** | Every problem labeled *Must fix*, *Should fix* or *FYI*, with how to fix it |
+| Rename your spreadsheet's columns ("Beds", "Zip") to standard names | **Match my columns** | A converted spreadsheet ready to import elsewhere |
+| Find out what a field like "StandardStatus" means | **Look up a field** | A plain definition and the list of allowed choices, in English, French or Spanish |
+| Learn the standard field names | **Practice quiz** | Multiple-choice practice with instant explanations |
+| See what changed in the latest version of the standard | **What's changed** | A filterable list you can download |
+| Get realistic but fake listings for testing or training | **Sample data** | A spreadsheet of made-up listings, agents and offices |
+| (Developers) Generate code that matches the standard | **Code for developers** | TypeScript, Zod, SQL, DynamoDB or OpenAPI |
+
+**Use it inside Claude:** in Claude, go to Settings → Connectors → Add custom connector and paste
+`https://access-to-housing-data.vercel.app/api/mcp`. Then just ask, for example: *"Check this listing
+description for Fair Housing problems: …"*
+
+## What's included (technical detail)
 
 | Tool | Where | What it does |
 |---|---|---|

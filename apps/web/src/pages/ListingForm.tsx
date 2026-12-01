@@ -73,7 +73,7 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
     <div className="two-col form-layout">
       <section className="panel">
         <div className="output-head">
-          <h2 style={{ margin: 0 }}>New listing</h2>
+          <h2 style={{ margin: 0 }}>Your listing</h2>
           <div className="row">
             <button className="btn" onClick={fill}>Fill with sample data</button>
             <button className="btn" onClick={() => setRecord({ PropertyType: record.PropertyType })}>Clear</button>
@@ -100,7 +100,7 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
           </div>
         )}
 
-        <h3>More fields by group</h3>
+        <h3>More details (optional)</h3>
         {groups.map(([g, fs]) => (
           <details
             key={g}
@@ -124,7 +124,7 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
       </section>
 
       <aside className="panel controls side-right">
-        <h2 className="panel-title">Listing check</h2>
+        <h2 className="panel-title">How your listing is doing</h2>
         <div className="stats one">
           <div className={`stat ${score.score >= 80 ? 'good' : score.score >= 60 ? 'warn' : 'bad'}`}>
             <div className="stat-value">{score.score}/100</div>
@@ -132,7 +132,7 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
           </div>
           <div className={`stat ${issues.some((i) => i.severity === 'error') ? 'bad' : 'good'}`}>
             <div className="stat-value">{issues.filter((i) => i.severity !== 'info').length}</div>
-            <div className="stat-label">Problems to fix</div>
+            <div className="stat-label">Mistakes to fix</div>
           </div>
         </div>
         {score.missingKeyFields.length > 0 && (
@@ -141,13 +141,13 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
           </p>
         )}
         <button className="btn primary block" disabled={filledCount < 2} onClick={() => download('listing.json', JSON.stringify(record, null, 2), 'application/json')}>
-          Download listing JSON
+          Download listing
         </button>
         <details>
-          <summary>Preview JSON</summary>
+          <summary>Preview the file</summary>
           <pre className="code small">{JSON.stringify(record, null, 2)}</pre>
         </details>
-        <p className="muted small">Nothing is saved or sent anywhere. Download the JSON to keep it.</p>
+        <p className="muted small">Nothing is saved or sent anywhere. Click "Download listing" to keep a copy.</p>
       </aside>
     </div>
   );

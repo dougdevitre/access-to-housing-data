@@ -169,7 +169,7 @@ summary { cursor: pointer; color: var(--accent); font-weight: 500; margin-bottom
 .empty { padding: 48px 16px; text-align: center; }
 
 /* Topbar: many tools */
-.tabs { overflow-x: auto; scrollbar-width: thin; }
+.tabs { flex-wrap: wrap; row-gap: 4px; }
 .tab { padding: 7px 11px; font-size: 0.9rem; }
 
 /* Notices */
@@ -238,4 +238,47 @@ mark.review { background: var(--warn-soft); color: var(--warn); border-bottom: 2
   .two-col .controls { position: static; max-height: none; }
   .facts { grid-template-columns: 1fr; }
   .facts dt { font-weight: 600; margin-top: 6px; }
+}
+
+/* Plain-language guide + home */
+.brand { text-decoration: none; }
+.guide { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; }
+.guide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.guide-title { font-size: 1.35rem; margin: 0 0 4px; }
+.guide-lead { margin: 0; font-size: 1rem; max-width: 80ch; }
+.guide-body { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.guide-sub { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
+.guide-sub:not(:first-child) { margin-top: 14px; }
+.steps { padding-left: 20px; margin: 0 0 8px; display: grid; gap: 6px; }
+.steps li { padding-left: 4px; }
+.glossary { display: grid; gap: 10px; margin: 0; }
+.glossary dt { font-weight: 600; }
+.glossary dd { margin: 2px 0 0; color: var(--muted); }
+.glossary.compact { font-size: 0.86rem; gap: 6px; }
+.home { max-width: 1100px; margin: 0 auto; }
+.hero { padding: 18px 0 6px; }
+.hero h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+.lead { font-size: 1.1rem; max-width: 70ch; margin: 0 0 8px; }
+.audience { margin: 22px 0; }
+.audience h2 { font-size: 1.2rem; margin: 0 0 2px; }
+.audience > .muted { margin: 0 0 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; text-decoration: none; color: var(--ink); }
+.card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(31, 95, 91, 0.08); }
+.card h3 { margin: 0; font-size: 1.05rem; color: var(--accent); }
+.card p { margin: 0; font-size: 0.92rem; flex: 1; }
+.card-cta { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+.copy-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.copy-row code { font-size: 0.85rem; padding: 6px 8px; word-break: break-all; }
+.audience .glossary { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+@media (max-width: 1000px) {
+  .guide-body { grid-template-columns: 1fr; gap: 8px; }
+  .guide-head { flex-direction: column; }
+  .hero h1 { font-size: 1.5rem; }
+}
+
+.guide-extra > summary { display: none; }
+@media (max-width: 1000px) {
+  .tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .guide-extra > summary { display: list-item; font-size: 0.9rem; }
 }

@@ -31,7 +31,7 @@ export function Explorer({ index, lang }: { index: SchemaIndex; lang: Language }
   return (
     <div className="explorer">
       <aside className="panel resources" aria-label="Resources">
-        <h2 className="panel-title">Resources</h2>
+        <h2 className="panel-title">Categories</h2>
         <ul>
           {index.schema.resources.map((r) => (
             <li key={r.name}>
@@ -104,7 +104,7 @@ function Overview({ index, resource }: { index: SchemaIndex; resource: string })
   return (
     <div>
       <h1 className="detail-title">{resource}</h1>
-      <p className="muted">Select a field to see its definition, type and allowed values.</p>
+      <p className="muted">Click any field in the middle column to see what it means and which choices are allowed.</p>
       <dl className="facts">
         <dt>Fields</dt>
         <dd>{fields.length}</dd>

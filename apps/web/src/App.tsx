@@ -4,28 +4,27 @@ import { Explorer } from './pages/Explorer';
 import { Codegen } from './pages/Codegen';
 import { MockData } from './pages/MockData';
 import { Validator } from './pages/Validator';
+import { Home } from './pages/Home';
+import { Guide } from './Guide';
+import { GUIDES, type ToolId } from './guides';
 import { Mapper } from './pages/Mapper';
 import { Changes } from './pages/Changes';
 import { ListingForm } from './pages/ListingForm';
 import { Study } from './pages/Study';
 import { FairHousing } from './pages/FairHousing';
 
-const TABS = [
-  { id: 'explore', label: 'Explore' },
-  { id: 'codegen', label: 'Generate code' },
-  { id: 'mock', label: 'Mock data' },
-  { id: 'validate', label: 'Validate' },
-  { id: 'map', label: 'Map fields' },
-  { id: 'listing', label: 'Listing form' },
-  { id: 'fair-housing', label: 'Fair Housing' },
-  { id: 'changes', label: 'Changes' },
-  { id: 'study', label: 'Study' },
-] as const;
-type TabId = (typeof TABS)[number]['id'];
+const TABS: Array<{ id: string; label: string }> = [
+  { id: 'home', label: 'Home' },
+  ...(['listing', 'fair-housing', 'validate', 'map', 'explore', 'study', 'changes', 'mock', 'codegen'] as ToolId[]).map((id) => ({
+    id,
+    label: GUIDES[id].tab,
+  })),
+];
+type TabId = string;
 
 function tabFromHash(): TabId {
   const h = window.location.hash.replace('#/', '').split('/')[0];
-  return (TABS.find((t) => t.id === h)?.id ?? 'explore') as TabId;
+  return TABS.find((t) => t.id === h)?.id ?? 'home';
 }
 
 export function App() {
@@ -52,18 +51,16 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">
+        <a className="brand" href="#/home" aria-label="Home">
           <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
             <path d="M4 15 16 5l12 10v12H4z" fill="currentColor" />
             <rect x="13" y="19" width="6" height="8" fill="var(--bg)" />
           </svg>
           <div>
             <div className="brand-name">Access To Housing Data</div>
-            <div className="brand-sub">
-              Open tools for the RESO Data Dictionary {schema ? schema.dictionaryVersion : ''}
-            </div>
+            <div className="brand-sub">Free tools for real estate listing data</div>
           </div>
-        </div>
+        </a>
         <nav className="tabs" aria-label="Tools">
           {TABS.map((t) => (
             <a key={t.id} href={`#/${t.id}`} className={tab === t.id ? 'tab active' : 'tab'} aria-current={tab === t.id ? 'page' : undefined}>
@@ -72,7 +69,7 @@ export function App() {
           ))}
         </nav>
         <label className="lang">
-          <span className="sr-only">Language</span>
+          <span className="sr-only">Language for field names</span>
           <select value={lang} onChange={(e) => setLang(e.target.value as Language)}>
             <option value="en">English</option>
             <option value="fr">Français (CA)</option>
@@ -82,8 +79,10 @@ export function App() {
       </header>
 
       <main className="main">
+        {tab !== 'home' && <Guide id={tab as ToolId} />}
+        {tab === 'home' && <Home />}
         {error && <div className="notice error">Could not load the schema ({error}). Try refreshing.</div>}
-        {!index && !error && tab !== 'fair-housing' && <div className="loading">Loading dictionary…</div>}
+        {!index && !error && tab !== 'fair-housing' && tab !== 'home' && <div className="loading">Loading dictionary…</div>}
         {index && tab === 'explore' && <Explorer index={index} lang={lang} />}
         {index && tab === 'codegen' && <Codegen index={index} />}
         {index && tab === 'mock' && <MockData index={index} />}

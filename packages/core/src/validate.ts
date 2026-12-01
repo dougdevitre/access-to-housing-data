@@ -55,7 +55,7 @@ export function validateRecords(
         field: '',
         severity: 'error',
         code: 'UNKNOWN_RESOURCE',
-        message: `"${resource}" is not a resource in this dictionary.`,
+        message: `"${resource}" isn't a category in the standard.`,
         suggestion: closest(resource, index.resourceNames),
       },
     ];
@@ -74,7 +74,7 @@ export function validateRecord(
   const push = (i: Omit<Issue, 'recordIndex'>) => issues.push({ recordIndex, ...i });
 
   if (!record || typeof record !== 'object' || Array.isArray(record)) {
-    push({ field: '', severity: 'error', code: 'NOT_AN_OBJECT', message: 'Record must be a JSON object.' });
+    push({ field: '', severity: 'error', code: 'NOT_AN_OBJECT', message: 'Each row must be a set of column names and values.' });
     return issues;
   }
 
@@ -89,7 +89,7 @@ export function validateRecord(
           field: name,
           severity: 'warning',
           code: 'FIELD_NAME_CASE',
-          message: `"${name}" matches the standard field "${loose.name}" by case or synonym.`,
+          message: `"${name}" looks like the standard column "${loose.name}". Rename it to match exactly.`,
           suggestion: loose.name,
         });
         checkValue(index, loose, raw, opts, (i) => push({ ...i, field: name }));
@@ -98,14 +98,14 @@ export function validateRecord(
           field: name,
           severity: unknownSeverity,
           code: 'UNKNOWN_FIELD',
-          message: `"${name}" is not a standard ${resource} field (local fields are allowed).`,
+          message: `"${name}" isn't a standard column name. That's allowed, but other systems may ignore it.`,
           suggestion: suggestField(index, resource, name),
         });
       }
       continue;
     }
     if (!isActive(field.status)) {
-      push({ field: name, severity: 'warning', code: 'INACTIVE_FIELD', message: `"${name}" has status "${field.status}".` });
+      push({ field: name, severity: 'warning', code: 'INACTIVE_FIELD', message: `"${name}" is no longer used in the standard (status: ${field.status}).` });
     }
     checkValue(index, field, raw, opts, (i) => push({ ...i, field: name }));
   }
@@ -124,12 +124,12 @@ function checkValue(index: SchemaIndex, f: FieldDef, raw: unknown, opts: Validat
 
   switch (f.type) {
     case 'String': {
-      if (typeof value !== 'string') return mismatch(emit, f, value, 'a string');
+      if (typeof value !== 'string') return mismatch(emit, f, value, 'text');
       if (f.maxLength && value.length > f.maxLength) {
         emit({
           severity: 'warning',
           code: 'TOO_LONG',
-          message: `Length ${value.length} exceeds the suggested maximum of ${f.maxLength}.`,
+          message: `This is ${value.length} characters long. The recommended limit is ${f.maxLength}.`,
         });
       }
       return;
@@ -137,11 +137,11 @@ function checkValue(index: SchemaIndex, f: FieldDef, raw: unknown, opts: Validat
     case 'Number':
       return checkNumber(f, value, emit);
     case 'Boolean':
-      if (typeof value !== 'boolean') mismatch(emit, f, value, 'true or false');
+      if (typeof value !== 'boolean') mismatch(emit, f, value, 'true or false (yes or no)');
       return;
     case 'Date':
       if (typeof value !== 'string' || !isValidDate(value)) {
-        emit({ severity: 'error', code: 'INVALID_DATE', message: `Expected a date as YYYY-MM-DD, got ${show(value)}.` });
+        emit({ severity: 'error', code: 'INVALID_DATE', message: `Dates must look like 2026-01-31 (year-month-day). This one is ${show(value)}.` });
       }
       return;
     case 'Timestamp':
@@ -149,12 +149,12 @@ function checkValue(index: SchemaIndex, f: FieldDef, raw: unknown, opts: Validat
         emit({
           severity: 'error',
           code: 'INVALID_TIMESTAMP',
-          message: `Expected an ISO 8601 timestamp with a time zone (e.g. 2026-01-15T14:30:00Z), got ${show(value)}.`,
+          message: `Date and time must look like 2026-01-31T14:30:00Z (date, the letter T, the time, then Z). This one is ${show(value)}.`,
         });
       }
       return;
     case 'String List, Single':
-      if (typeof value !== 'string') return mismatch(emit, f, value, 'a single lookup value (string)');
+      if (typeof value !== 'string') return mismatch(emit, f, value, 'one choice from the allowed list');
       return checkLookup(index, f, value, emit);
     case 'String List, Multi': {
       let values: unknown[];
@@ -164,13 +164,13 @@ function checkValue(index: SchemaIndex, f: FieldDef, raw: unknown, opts: Validat
           emit({
             severity: 'warning',
             code: 'MULTI_AS_STRING',
-            message: 'Multi-select fields should be an array of values; a comma-separated string was given.',
+            message: 'This column can hold several choices. Send them as a list, not as one piece of text with commas.',
           });
         }
         values = value.split(',').map((s) => s.trim()).filter(Boolean);
-      } else return mismatch(emit, f, value, 'an array of lookup values');
+      } else return mismatch(emit, f, value, 'a list of choices from the allowed list');
       for (const v of values) {
-        if (typeof v !== 'string') mismatch(emit, f, v, 'string lookup values');
+        if (typeof v !== 'string') mismatch(emit, f, v, 'choices written as text');
         else checkLookup(index, f, v, emit);
       }
       return;
@@ -187,7 +187,7 @@ function checkValue(index: SchemaIndex, f: FieldDef, raw: unknown, opts: Validat
 }
 
 function checkNumber(f: FieldDef, value: unknown, emit: Emit): void {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return mismatch(emit, f, value, 'a number');
+  if (typeof value !== 'number' || !Number.isFinite(value)) return mismatch(emit, f, value, 'a number (no $ signs, letters or extra symbols)');
   const [intPart = '', decPart = ''] = Math.abs(value).toString().split('.');
   const decimals = decPart.length;
   const allowedDecimals = f.precision ?? 0;
@@ -197,15 +197,15 @@ function checkNumber(f: FieldDef, value: unknown, emit: Emit): void {
       code: 'TOO_MANY_DECIMALS',
       message:
         allowedDecimals === 0
-          ? `Expected a whole number, got ${value}.`
-          : `${decimals} decimal places exceeds the suggested ${allowedDecimals}.`,
+          ? `Should be a whole number (no decimals). This one is ${value}.`
+          : `Has ${decimals} decimal places. The recommended limit is ${allowedDecimals}.`,
     });
   }
   if (f.maxLength && intPart.length + Math.min(decimals, allowedDecimals) > f.maxLength) {
     emit({
       severity: 'warning',
       code: 'TOO_MANY_DIGITS',
-      message: `More digits than the suggested maximum of ${f.maxLength}.`,
+      message: `This number is longer than the recommended ${f.maxLength} digits.`,
     });
   }
 }
@@ -218,7 +218,7 @@ function checkLookup(index: SchemaIndex, f: FieldDef, value: string, emit: Emit)
   const lower = value.toLowerCase();
   const ci = options.find((o) => o.value.toLowerCase() === lower || o.legacyValue?.toLowerCase() === lower);
   if (ci) {
-    emit({ severity: 'warning', code: 'LOOKUP_CASE', message: `"${value}" differs only in case.`, suggestion: ci.value });
+    emit({ severity: 'warning', code: 'LOOKUP_CASE', message: `"${value}" has different capital letters than the standard choice.`, suggestion: ci.value });
     return;
   }
   const synonym = options.find((o) => o.synonyms.some((s) => s.toLowerCase() === lower));
@@ -228,14 +228,14 @@ function checkLookup(index: SchemaIndex, f: FieldDef, value: string, emit: Emit)
     severity: locked ? 'error' : 'warning',
     code: locked ? 'LOOKUP_NOT_ALLOWED' : 'LOOKUP_NONSTANDARD',
     message: locked
-      ? `"${value}" is not an allowed ${f.lookupName} value (this list is locked).`
-      : `"${value}" is not a standard ${f.lookupName} value (local values are allowed for open lists).`,
+      ? `"${value}" isn't one of the allowed choices for this column.`
+      : `"${value}" isn't one of the standard choices. Custom choices are allowed here, but other systems may not recognize it.`,
     suggestion,
   });
 }
 
 function mismatch(emit: Emit, f: FieldDef, value: unknown, expected: string): void {
-  emit({ severity: 'error', code: 'TYPE_MISMATCH', message: `${f.type} field expects ${expected}, got ${show(value)}.` });
+  emit({ severity: 'error', code: 'TYPE_MISMATCH', message: `Should be ${expected}, but it is ${show(value)}.` });
 }
 
 function show(v: unknown): string {

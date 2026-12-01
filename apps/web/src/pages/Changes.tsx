@@ -31,9 +31,9 @@ export function Changes({ index }: { index: SchemaIndex }) {
       <aside className="panel controls">
         <h2 className="panel-title">Filter</h2>
         <label className="field">Search<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Field, value or note…" /></label>
-        <label className="field">Resource
+        <label className="field">Category
           <select value={resource} onChange={(e) => setResource(e.target.value)}>
-            <option value="">All</option>{options.resources.map((r) => <option key={r}>{r}</option>)}
+            <option value="">All categories</option>{options.resources.map((r) => <option key={r}>{r}</option>)}
           </select>
         </label>
         <label className="field">Change

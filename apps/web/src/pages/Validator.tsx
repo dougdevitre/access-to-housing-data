@@ -14,6 +14,9 @@ import { download } from '../util';
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
+/** Plain-language names for issue severities. */
+const SEVERITY_LABEL: Record<Severity, string> = { error: 'Must fix', warning: 'Should fix', info: 'FYI' };
+
 interface Loaded {
   name: string;
   records: unknown[];
@@ -89,9 +92,9 @@ export function Validator({ index }: { index: SchemaIndex }) {
   return (
     <div className="two-col">
       <aside className="panel controls">
-        <h2 className="panel-title">Input</h2>
+        <h2 className="panel-title">Your file</h2>
         <label className="field">
-          Resource
+          What the file contains
           <select value={resource} onChange={(e) => setResource(e.target.value)}>
             {index.resourceNames.map((r) => (
               <option key={r}>{r}</option>
@@ -112,24 +115,24 @@ export function Validator({ index }: { index: SchemaIndex }) {
           }}
         >
           <input type="file" accept=".json,.csv,application/json,text/csv" onChange={(e) => void onFile(e.target.files?.[0])} />
-          <strong>Drop a JSON or CSV file</strong>
-          <span className="muted small">or click to choose · stays in your browser</span>
+          <strong>Drag your file here</strong>
+          <span className="muted small">or click to choose a CSV or JSON file · it stays on your computer</span>
         </label>
         <label className="field">
-          Or paste JSON / CSV
-          <textarea rows={5} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder='[{"ListPrice": 350000, "PropertyType": "Residential"}]' />
+          Or paste spreadsheet rows (CSV) here
+          <textarea rows={5} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'ListPrice,PropertyType,City\n350000,Residential,Springfield'} />
         </label>
         <div className="row">
           <button className="btn" disabled={!paste.trim()} onClick={() => load('pasted data', paste)}>
-            Validate pasted
+            Check pasted rows
           </button>
           <button className="btn link" onClick={loadSample}>
             Try a sample
           </button>
         </div>
         <p className="muted small">
-          Checks types, dates, suggested lengths and lookup values. Local (non-standard) fields and values are allowed by the
-          standard, so they are reported as info or warnings, not errors.
+          <strong>Must fix</strong> will likely break things when you import the file. <strong>Should fix</strong> works but
+          may cause problems in other systems. <strong>FYI</strong> is just for your information.
         </p>
       </aside>
 
@@ -137,18 +140,18 @@ export function Validator({ index }: { index: SchemaIndex }) {
         {error && <div className="notice error">{error}</div>}
         {!data && !error && (
           <div className="empty">
-            <h2>Validate listing data</h2>
-            <p className="muted">Upload a file or try the sample to see errors, suggested fixes and a completeness score for each record.</p>
+            <h2>Check your listings</h2>
+            <p className="muted">Upload a file, or click "Try a sample" on the left, to see what needs fixing and a score for each listing.</p>
           </div>
         )}
         {data && (
           <>
             <div className="stats">
-              <Stat label="Records" value={data.records.length} />
-              <Stat label="Errors" value={counts.error} tone={counts.error ? 'bad' : 'good'} />
-              <Stat label="Warnings" value={counts.warning} tone={counts.warning ? 'warn' : 'good'} />
-              <Stat label="Info" value={counts.info} />
-              {avg !== null && <Stat label="Avg. completeness" value={`${avg}/100`} tone={avg >= 80 ? 'good' : avg >= 60 ? 'warn' : 'bad'} />}
+              <Stat label="Listings checked" value={data.records.length} />
+              <Stat label="Must fix" value={counts.error} tone={counts.error ? 'bad' : 'good'} />
+              <Stat label="Should fix" value={counts.warning} tone={counts.warning ? 'warn' : 'good'} />
+              <Stat label="FYI" value={counts.info} />
+              {avg !== null && <Stat label="Average score" value={`${avg}/100`} tone={avg >= 80 ? 'good' : avg >= 60 ? 'warn' : 'bad'} />}
             </div>
 
             <div className="output-head">
@@ -156,7 +159,7 @@ export function Validator({ index }: { index: SchemaIndex }) {
                 {(['all', 'error', 'warning', 'info'] as const).map((s) => (
                   <label key={s} className={severity === s ? 'seg-item active' : 'seg-item'}>
                     <input type="radio" name="sev" checked={severity === s} onChange={() => setSeverity(s)} />
-                    {s === 'all' ? `All (${issues.length})` : `${{ error: 'Errors', warning: 'Warnings', info: 'Info' }[s]} (${counts[s]})`}
+                    {s === 'all' ? `All (${issues.length})` : `${SEVERITY_LABEL[s]} (${counts[s]})`}
                   </label>
                 ))}
               </div>
@@ -171,7 +174,7 @@ export function Validator({ index }: { index: SchemaIndex }) {
                   )
                 }
               >
-                Export issues
+                Download problem list
               </button>
             </div>
 
@@ -180,11 +183,11 @@ export function Validator({ index }: { index: SchemaIndex }) {
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>#</th>
-                      <th>Severity</th>
+                      <th>Row</th>
+                      <th>Type</th>
                       <th>Field</th>
-                      <th>Problem</th>
-                      <th>Suggested fix</th>
+                      <th>What's wrong</th>
+                      <th>How to fix it</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -192,7 +195,7 @@ export function Validator({ index }: { index: SchemaIndex }) {
                       <tr key={n}>
                         <td className="num">{i.recordIndex >= 0 ? i.recordIndex + 1 : '—'}</td>
                         <td>
-                          <span className={`pill ${i.severity}`}>{i.severity}</span>
+                          <span className={`pill ${i.severity}`}>{SEVERITY_LABEL[i.severity]}</span>
                         </td>
                         <td>
                           <code>{i.field}</code>
@@ -206,18 +209,18 @@ export function Validator({ index }: { index: SchemaIndex }) {
                 {shown.length > 1000 && <p className="muted small">Showing the first 1,000. Export for the full list.</p>}
               </div>
             ) : (
-              <div className="notice good">No {severity === 'all' ? 'issues' : `${severity}s`} found.</div>
+              <div className="notice good">Nothing to fix here.</div>
             )}
 
-            <h3>Completeness by record</h3>
+            <h3>Score for each listing</h3>
             <div className="table-wrap">
               <table className="table">
                 <thead>
                   <tr>
                     <th>#</th>
                     <th>Score</th>
-                    <th className="num">Key fields</th>
-                    <th>Missing key fields</th>
+                    <th className="num">Key details filled</th>
+                    <th>Still missing</th>
                   </tr>
                 </thead>
                 <tbody>

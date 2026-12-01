@@ -1,5 +1,152 @@
 {
   "version": 1,
-  "generated": null,
-  "files": []
+  "generated": "2026-12-01",
+  "files": [
+    {
+      "id": "vo_costs",
+      "type": "vo",
+      "lang": "en",
+      "page": "costs",
+      "trigger": "listen",
+      "src": "/audio/en/vo_costs_en.06ea78.mp3",
+      "durationMs": 23344,
+      "bytes": 187288,
+      "textHash": "2d5510a82107682e",
+      "settingsRef": "mcp-default",
+      "model": "eleven_v4",
+      "voiceRef": "EN",
+      "source": "elevenlabs-flow",
+      "cues": [
+        {
+          "start": 0.05,
+          "end": 3.65,
+          "text": "This calculator shows what a home really costs each month."
+        },
+        {
+          "start": 3.89,
+          "end": 5.41,
+          "text": "Choose renting or buying.",
+          "step": 0
+        },
+        {
+          "start": 5.81,
+          "end": 9.57,
+          "text": "Enter the rent or price, the utilities, and any fees.",
+          "step": 1
+        },
+        {
+          "start": 10.05,
+          "end": 13.33,
+          "text": "Then enter the household's yearly income before taxes.",
+          "step": 2
+        },
+        {
+          "start": 13.81,
+          "end": 18.61,
+          "text": "If housing takes more than 30 percent of income, HUD calls that cost-burdened.",
+          "step": 3
+        },
+        {
+          "start": 19.09,
+          "end": 23.17,
+          "text": "You can print the result for a client, or copy a link with the same numbers.",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "vo_home",
+      "type": "vo",
+      "lang": "en",
+      "page": "home",
+      "trigger": "listen",
+      "src": "/audio/en/vo_home_en.cf2470.mp3",
+      "durationMs": 20661,
+      "bytes": 165763,
+      "textHash": "27041ea8b450b6f9",
+      "settingsRef": "mcp-default",
+      "model": "eleven_v4",
+      "voiceRef": "EN",
+      "source": "elevenlabs-flow",
+      "cues": [
+        {
+          "start": 0.05,
+          "end": 0.85,
+          "text": "Welcome."
+        },
+        {
+          "start": 1.09,
+          "end": 3.57,
+          "text": "These are free tools for housing data…"
+        },
+        {
+          "start": 3.73,
+          "end": 5.25,
+          "text": "and you don't need an account."
+        },
+        {
+          "start": 5.57,
+          "end": 7.57,
+          "text": "Your files never leave your computer."
+        },
+        {
+          "start": 8.05,
+          "end": 15.25,
+          "text": "Type what you want to do in the box, like \"income limits\" or \"fix my spreadsheet\", or pick one of the buttons under it."
+        },
+        {
+          "start": 15.37,
+          "end": 17.65,
+          "text": "Each tool has a short guide at the top."
+        },
+        {
+          "start": 17.77,
+          "end": 20.53,
+          "text": "Tap Listen on any page and I'll walk you through it."
+        }
+      ]
+    },
+    {
+      "id": "vo_publish",
+      "type": "vo",
+      "lang": "en",
+      "page": "publish",
+      "trigger": "listen",
+      "src": "/audio/en/vo_publish_en.d36e6c.mp3",
+      "durationMs": 19599,
+      "bytes": 157404,
+      "textHash": "503a2a1fb14e30f4",
+      "settingsRef": "mcp-default",
+      "model": "eleven_v4",
+      "voiceRef": "EN",
+      "source": "elevenlabs-flow",
+      "cues": [
+        {
+          "start": 0.05,
+          "end": 4.13,
+          "text": "This is the easiest way to put your affordable homes on your website."
+        },
+        {
+          "start": 4.17,
+          "end": 11.09,
+          "text": "There are four steps: add your homes, fix any problems, add your area's income limits, and publish."
+        },
+        {
+          "start": 11.17,
+          "end": 15.25,
+          "text": "Your progress is saved in this browser, so you can stop and come back."
+        },
+        {
+          "start": 15.37,
+          "end": 16.85,
+          "text": "Not ready with your own list?"
+        },
+        {
+          "start": 16.97,
+          "end": 19.57,
+          "text": "Tap \"Try an example\" to see how it works."
+        }
+      ]
+    }
+  ]
 }

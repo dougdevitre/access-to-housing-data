@@ -1,0 +1,19 @@
+{
+  "name": "@access-to-housing-data/core",
+  "version": "0.1.0",
+  "description": "Schema index, validator, completeness scorer, mock data generator and code generators for RESO Data Dictionary-compatible data.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p ."
+  }
+}

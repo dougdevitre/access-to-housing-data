@@ -1,0 +1,9 @@
+node_modules/
+dist/
+source/
+*.xlsx
+apps/web/public/schema.json
+.env*
+.vercel
+coverage/
+packages/cli/schema.json

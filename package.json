@@ -1,0 +1,29 @@
+{
+  "name": "access-to-housing-data",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source developer tools compatible with the RESO Data Dictionary: schema explorer, code generator, mock data, and listing validator.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/cli",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "schema": "node scripts/build-schema.mjs",
+    "build": "npm run build -w packages/core && npm run build -w packages/cli && npm run build -w apps/web",
+    "dev": "npm run dev -w apps/web",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/core && tsc -p packages/cli --noEmit && tsc -p apps/web --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "read-excel-file": "^9.3.20",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

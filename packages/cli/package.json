@@ -1,0 +1,17 @@
+{
+  "name": "@access-to-housing-data/cli",
+  "version": "0.1.0",
+  "description": "Command-line tools: generate code, mock data, and validate files against the RESO Data Dictionary.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ahd": "./dist/cli.js"
+  },
+  "files": ["dist", "schema.json"],
+  "scripts": {
+    "build": "tsc -p . && node -e \"require('fs').copyFileSync('../../data/schema.json','schema.json')\""
+  },
+  "dependencies": {
+    "@access-to-housing-data/core": "0.1.0"
+  }
+}

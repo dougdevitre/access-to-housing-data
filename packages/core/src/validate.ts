@@ -1,0 +1,309 @@
+import { SchemaIndex, isActive } from './schema-index.js';
+import type { DataRecord, FieldDef, LookupValue } from './types.js';
+
+export type Severity = 'error' | 'warning' | 'info';
+
+export type IssueCode =
+  | 'UNKNOWN_RESOURCE'
+  | 'NOT_AN_OBJECT'
+  | 'UNKNOWN_FIELD'
+  | 'FIELD_NAME_CASE'
+  | 'INACTIVE_FIELD'
+  | 'TYPE_MISMATCH'
+  | 'TOO_LONG'
+  | 'TOO_MANY_DIGITS'
+  | 'TOO_MANY_DECIMALS'
+  | 'INVALID_DATE'
+  | 'INVALID_TIMESTAMP'
+  | 'LOOKUP_NOT_ALLOWED'
+  | 'LOOKUP_NONSTANDARD'
+  | 'LOOKUP_CASE'
+  | 'MULTI_AS_STRING';
+
+export interface Issue {
+  recordIndex: number;
+  field: string;
+  severity: Severity;
+  code: IssueCode;
+  message: string;
+  suggestion?: string;
+}
+
+export interface ValidateOptions {
+  /**
+   * Treat string values as raw text (e.g. from CSV) and convert them to the field's
+   * type before checking. Multi-value lookups are split on commas.
+   */
+  coerceStrings?: boolean;
+  /** Report fields not in the dictionary. Local/custom fields are allowed by the standard, so default is 'info'. */
+  unknownFieldSeverity?: Severity | 'off';
+}
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})$/;
+
+export function validateRecords(
+  index: SchemaIndex,
+  resource: string,
+  records: unknown[],
+  opts: ValidateOptions = {},
+): Issue[] {
+  if (!index.hasResource(resource)) {
+    return [
+      {
+        recordIndex: -1,
+        field: '',
+        severity: 'error',
+        code: 'UNKNOWN_RESOURCE',
+        message: `"${resource}" is not a resource in this dictionary.`,
+        suggestion: closest(resource, index.resourceNames),
+      },
+    ];
+  }
+  return records.flatMap((r, i) => validateRecord(index, resource, r, i, opts));
+}
+
+export function validateRecord(
+  index: SchemaIndex,
+  resource: string,
+  record: unknown,
+  recordIndex = 0,
+  opts: ValidateOptions = {},
+): Issue[] {
+  const issues: Issue[] = [];
+  const push = (i: Omit<Issue, 'recordIndex'>) => issues.push({ recordIndex, ...i });
+
+  if (!record || typeof record !== 'object' || Array.isArray(record)) {
+    push({ field: '', severity: 'error', code: 'NOT_AN_OBJECT', message: 'Record must be a JSON object.' });
+    return issues;
+  }
+
+  const unknownSeverity = opts.unknownFieldSeverity ?? 'info';
+  for (const [name, raw] of Object.entries(record as DataRecord)) {
+    if (name.startsWith('@')) continue; // OData annotations such as @odata.id
+    const field = index.field(resource, name);
+    if (!field) {
+      const loose = index.fieldLoose(resource, name);
+      if (loose) {
+        push({
+          field: name,
+          severity: 'warning',
+          code: 'FIELD_NAME_CASE',
+          message: `"${name}" matches the standard field "${loose.name}" by case or synonym.`,
+          suggestion: loose.name,
+        });
+        checkValue(index, loose, raw, opts, (i) => push({ ...i, field: name }));
+      } else if (unknownSeverity !== 'off') {
+        push({
+          field: name,
+          severity: unknownSeverity,
+          code: 'UNKNOWN_FIELD',
+          message: `"${name}" is not a standard ${resource} field (local fields are allowed).`,
+          suggestion: suggestField(index, resource, name),
+        });
+      }
+      continue;
+    }
+    if (!isActive(field.status)) {
+      push({ field: name, severity: 'warning', code: 'INACTIVE_FIELD', message: `"${name}" has status "${field.status}".` });
+    }
+    checkValue(index, field, raw, opts, (i) => push({ ...i, field: name }));
+  }
+  return issues;
+}
+
+function isEmpty(v: unknown): boolean {
+  return v === null || v === undefined || (typeof v === 'string' && v.trim() === '');
+}
+
+type Emit = (i: Omit<Issue, 'recordIndex' | 'field'>) => void;
+
+function checkValue(index: SchemaIndex, f: FieldDef, raw: unknown, opts: ValidateOptions, emit: Emit): void {
+  if (isEmpty(raw)) return;
+  const value = opts.coerceStrings && typeof raw === 'string' ? coerce(f, raw) : raw;
+
+  switch (f.type) {
+    case 'String': {
+      if (typeof value !== 'string') return mismatch(emit, f, value, 'a string');
+      if (f.maxLength && value.length > f.maxLength) {
+        emit({
+          severity: 'warning',
+          code: 'TOO_LONG',
+          message: `Length ${value.length} exceeds the suggested maximum of ${f.maxLength}.`,
+        });
+      }
+      return;
+    }
+    case 'Number':
+      return checkNumber(f, value, emit);
+    case 'Boolean':
+      if (typeof value !== 'boolean') mismatch(emit, f, value, 'true or false');
+      return;
+    case 'Date':
+      if (typeof value !== 'string' || !isValidDate(value)) {
+        emit({ severity: 'error', code: 'INVALID_DATE', message: `Expected a date as YYYY-MM-DD, got ${show(value)}.` });
+      }
+      return;
+    case 'Timestamp':
+      if (typeof value !== 'string' || !ISO_TIMESTAMP.test(value) || Number.isNaN(Date.parse(value))) {
+        emit({
+          severity: 'error',
+          code: 'INVALID_TIMESTAMP',
+          message: `Expected an ISO 8601 timestamp with a time zone (e.g. 2026-01-15T14:30:00Z), got ${show(value)}.`,
+        });
+      }
+      return;
+    case 'String List, Single':
+      if (typeof value !== 'string') return mismatch(emit, f, value, 'a single lookup value (string)');
+      return checkLookup(index, f, value, emit);
+    case 'String List, Multi': {
+      let values: unknown[];
+      if (Array.isArray(value)) values = value;
+      else if (typeof value === 'string') {
+        if (!opts.coerceStrings) {
+          emit({
+            severity: 'warning',
+            code: 'MULTI_AS_STRING',
+            message: 'Multi-select fields should be an array of values; a comma-separated string was given.',
+          });
+        }
+        values = value.split(',').map((s) => s.trim()).filter(Boolean);
+      } else return mismatch(emit, f, value, 'an array of lookup values');
+      for (const v of values) {
+        if (typeof v !== 'string') mismatch(emit, f, v, 'string lookup values');
+        else checkLookup(index, f, v, emit);
+      }
+      return;
+    }
+    case 'Resource':
+      if (typeof value !== 'object' || Array.isArray(value)) mismatch(emit, f, value, `a ${f.sourceResource ?? 'related'} object`);
+      return;
+    case 'Collection':
+      if (!Array.isArray(value)) mismatch(emit, f, value, `an array of ${f.sourceResource ?? 'related'} objects`);
+      return;
+    default:
+      return;
+  }
+}
+
+function checkNumber(f: FieldDef, value: unknown, emit: Emit): void {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return mismatch(emit, f, value, 'a number');
+  const [intPart = '', decPart = ''] = Math.abs(value).toString().split('.');
+  const decimals = decPart.length;
+  const allowedDecimals = f.precision ?? 0;
+  if (decimals > allowedDecimals) {
+    emit({
+      severity: 'warning',
+      code: 'TOO_MANY_DECIMALS',
+      message:
+        allowedDecimals === 0
+          ? `Expected a whole number, got ${value}.`
+          : `${decimals} decimal places exceeds the suggested ${allowedDecimals}.`,
+    });
+  }
+  if (f.maxLength && intPart.length + Math.min(decimals, allowedDecimals) > f.maxLength) {
+    emit({
+      severity: 'warning',
+      code: 'TOO_MANY_DIGITS',
+      message: `More digits than the suggested maximum of ${f.maxLength}.`,
+    });
+  }
+}
+
+function checkLookup(index: SchemaIndex, f: FieldDef, value: string, emit: Emit): void {
+  const options = index.lookup(f.lookupName);
+  if (options.length === 0) return; // "Open" lookups without enumerations accept any value
+  if (options.some((o) => o.value === value || o.legacyValue === value)) return;
+
+  const lower = value.toLowerCase();
+  const ci = options.find((o) => o.value.toLowerCase() === lower || o.legacyValue?.toLowerCase() === lower);
+  if (ci) {
+    emit({ severity: 'warning', code: 'LOOKUP_CASE', message: `"${value}" differs only in case.`, suggestion: ci.value });
+    return;
+  }
+  const synonym = options.find((o) => o.synonyms.some((s) => s.toLowerCase() === lower));
+  const suggestion = synonym?.value ?? closest(value, options.map((o: LookupValue) => o.value));
+  const locked = /locked/i.test(f.lookupStatus ?? '');
+  emit({
+    severity: locked ? 'error' : 'warning',
+    code: locked ? 'LOOKUP_NOT_ALLOWED' : 'LOOKUP_NONSTANDARD',
+    message: locked
+      ? `"${value}" is not an allowed ${f.lookupName} value (this list is locked).`
+      : `"${value}" is not a standard ${f.lookupName} value (local values are allowed for open lists).`,
+    suggestion,
+  });
+}
+
+function mismatch(emit: Emit, f: FieldDef, value: unknown, expected: string): void {
+  emit({ severity: 'error', code: 'TYPE_MISMATCH', message: `${f.type} field expects ${expected}, got ${show(value)}.` });
+}
+
+function show(v: unknown): string {
+  const s = typeof v === 'string' ? `"${v}"` : JSON.stringify(v);
+  return s && s.length > 60 ? `${s.slice(0, 57)}...` : String(s);
+}
+
+function isValidDate(s: string): boolean {
+  const m = ISO_DATE.exec(s);
+  if (!m) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() + 1 === Number(m[2]) && d.getUTCDate() === Number(m[3]);
+}
+
+/** Converts raw text (e.g. a CSV cell) to the field's type. Leaves it as text if it can't. */
+export function coerce(f: FieldDef, raw: string): unknown {
+  const s = raw.trim();
+  switch (f.type) {
+    case 'Number': {
+      const n = Number(s.replace(/,/g, ''));
+      return s !== '' && Number.isFinite(n) ? n : raw;
+    }
+    case 'Boolean':
+      if (/^(true|yes|y|1)$/i.test(s)) return true;
+      if (/^(false|no|n|0)$/i.test(s)) return false;
+      return raw;
+    case 'String List, Multi':
+      return s.split(',').map((x) => x.trim()).filter(Boolean);
+    default:
+      return raw;
+  }
+}
+
+function suggestField(index: SchemaIndex, resource: string, name: string): string | undefined {
+  const names = index.fieldsFor(resource).map((f) => f.name);
+  const lower = name.toLowerCase();
+  return (
+    closest(name, names) ??
+    (lower.length >= 4 ? names.filter((n) => n.toLowerCase().startsWith(lower)).sort((a, b) => a.length - b.length)[0] : undefined)
+  );
+}
+
+/** Nearest candidate by edit distance, if reasonably close. */
+export function closest(input: string, candidates: string[]): string | undefined {
+  const a = input.toLowerCase();
+  let best: string | undefined;
+  let bestD = Infinity;
+  for (const c of candidates) {
+    const d = levenshtein(a, c.toLowerCase());
+    if (d < bestD) {
+      bestD = d;
+      best = c;
+    }
+  }
+  return best !== undefined && bestD <= Math.max(2, Math.floor(a.length / 4)) ? best : undefined;
+}
+
+function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length]!;
+}

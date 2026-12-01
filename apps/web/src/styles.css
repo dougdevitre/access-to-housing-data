@@ -92,7 +92,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .lookup-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
 /* Form controls */
-input[type='search'], input[type='number'], select, textarea {
+input[type='search'], input[type='number'], input[type='text'], select, textarea {
   font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: var(--surface); width: 100%;
 }
 textarea { font-family: var(--mono); font-size: 0.8rem; resize: vertical; }
@@ -301,3 +301,11 @@ mark.review { background: var(--warn-soft); color: var(--warn); border-bottom: 2
 .burden-mark::before { content: ''; position: absolute; top: -16px; left: 50%; width: 2px; height: 14px; background: var(--ink); opacity: 0.35; }
 .cost-summary { font-size: 1.02rem; }
 .guide-extra > summary + .guide-sub { margin-top: 0; }
+
+/* Income limits + finder */
+.limits-input input { width: 100%; min-width: 90px; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.limits-input th[scope='row'] { white-space: nowrap; font-size: 0.82rem; }
+.field.grow { flex: 1; }
+.btn.as-label { display: inline-flex; align-items: center; cursor: pointer; }
+.finder-preview { width: 100%; height: 75vh; min-height: 560px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.controls textarea { width: 100%; font-family: var(--mono); font-size: 0.74rem; }

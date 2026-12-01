@@ -8,6 +8,8 @@ import { Home } from './pages/Home';
 import { Guide } from './Guide';
 import { AffordableKit } from './pages/AffordableKit';
 import { CostCalculator } from './pages/CostCalculator';
+import { IncomeLimits } from './pages/IncomeLimits';
+import { PublishFinder } from './pages/PublishFinder';
 import { GUIDES, type ToolId } from './guides';
 import { Mapper } from './pages/Mapper';
 import { Changes } from './pages/Changes';
@@ -17,7 +19,7 @@ import { FairHousing } from './pages/FairHousing';
 
 const TABS: Array<{ id: string; label: string }> = [
   { id: 'home', label: 'Home' },
-  ...(['listing', 'fair-housing', 'affordable', 'costs', 'validate', 'map', 'explore', 'study', 'changes', 'mock', 'codegen'] as ToolId[]).map((id) => ({
+  ...(['listing', 'fair-housing', 'affordable', 'finder', 'income', 'costs', 'validate', 'map', 'explore', 'study', 'changes', 'mock', 'codegen'] as ToolId[]).map((id) => ({
     id,
     label: GUIDES[id].tab,
   })),
@@ -90,7 +92,7 @@ export function App() {
         {tab !== 'home' && <Guide id={tab as ToolId} />}
         {tab === 'home' && <Home />}
         {error && <div className="notice error">Could not load the schema ({error}). Try refreshing.</div>}
-        {!index && !error && !['fair-housing', 'home', 'costs', 'affordable'].includes(tab) && <div className="loading">Loading dictionary…</div>}
+        {!index && !error && !['fair-housing', 'home', 'costs', 'affordable', 'income', 'finder'].includes(tab) && <div className="loading">Loading dictionary…</div>}
         {index && tab === 'explore' && <Explorer index={index} lang={lang} />}
         {index && tab === 'codegen' && <Codegen index={index} />}
         {index && tab === 'mock' && <MockData index={index} />}
@@ -102,6 +104,8 @@ export function App() {
         {tab === 'fair-housing' && <FairHousing />}
         {tab === 'costs' && <CostCalculator />}
         {tab === 'affordable' && <AffordableKit />}
+        {tab === 'income' && <IncomeLimits />}
+        {tab === 'finder' && <PublishFinder />}
       </main>
 
       <footer className="footer">

@@ -4,6 +4,7 @@
 //   .vercel/output/functions/api/mcp.func/ ← bundled remote MCP endpoint
 //   .vercel/output/config.json             ← routes + security headers
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,8 +54,10 @@ const security = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
 };
+const { FINDER_SCRIPT } = await import(resolve(root, 'packages/core/dist/finder.js'));
+const finderHash = createHash('sha256').update(FINDER_SCRIPT).digest('base64');
 const csp =
-  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; " +
+  `default-src 'self'; script-src 'self' 'sha256-${finderHash}'; ` + "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; " +
   "font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
 
 writeFileSync(

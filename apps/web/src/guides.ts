@@ -2,6 +2,8 @@
 
 export type ToolId =
   | 'affordable'
+  | 'finder'
+  | 'income'
   | 'costs'
   | 'listing'
   | 'fair-housing'
@@ -37,7 +39,7 @@ export const AUDIENCES: Array<{ title: string; blurb: string; tools: ToolId[] }>
   {
     title: 'Affordable housing and community development',
     blurb: 'For housing authorities, nonprofits, CDCs, land banks and housing counselors.',
-    tools: ['affordable', 'costs'],
+    tools: ['affordable', 'finder', 'income', 'costs'],
   },
   {
     title: 'Cleaning up a spreadsheet of listings',
@@ -52,6 +54,39 @@ export const AUDIENCES: Array<{ title: string; blurb: string; tools: ToolId[] }>
 ];
 
 export const GUIDES: Record<ToolId, Guide> = {
+  finder: {
+    id: 'finder',
+    tab: 'Publish a finder',
+    title: 'Publish an affordable housing finder',
+    oneLiner: 'Turn your affordable listings spreadsheet into a searchable page for your website, where residents can filter by rent, bedrooms, vouchers and accessibility, and check if they may qualify.',
+    who: 'Housing authorities, nonprofits, CDCs and cities that want residents to find available affordable homes.',
+    steps: [
+      'Choose your filled-in listings file from the Affordable housing kit, or click "Use sample homes" to try it.',
+      'Optional: enter your area’s income limits first (on the Income limits page) so residents can check if they may qualify.',
+      'Add your organization name and a contact, then check the preview.',
+      'Click "Download your finder page", upload the file to your website, and link to it or embed it.',
+    ],
+    youGet: 'A single web page you own and host. It needs no accounts or server, makes no outside requests, and works on phones. Anything residents type stays on their own device.',
+    words: [['Embed', 'Showing one web page inside another. Paste the embed code into a page on your site.']],
+  },
+  income: {
+    id: 'income',
+    tab: 'Income limits',
+    title: 'Income and rent limits',
+    oneLiner: 'Turn your area’s HUD income limits into clear tables (income limits by household size and maximum rents by apartment size) and check where a household falls.',
+    who: 'Housing counselors, property managers, caseworkers and anyone setting or checking affordable rents.',
+    steps: [
+      'Copy the 50% (Very Low-Income) row from HUD’s income limits table for your area. That’s all you need.',
+      'See the income limits for 30%, 50%, 60% and 80% AMI, and the maximum rents for studios through 4 bedrooms.',
+      'Enter a household’s size and income to see which homes they may qualify for.',
+      'Click "Save for the finder" so your published finder can do the same check for residents.',
+    ],
+    youGet: 'Ready-to-share tables (download as CSV) and a quick eligibility check. Results are estimates; programs may publish their own limits.',
+    words: [
+      ['AMI', 'Area Median Income: the middle income for your area, by household size, set yearly by HUD.'],
+      ['Utility allowance', 'An amount for tenant-paid utilities that is subtracted from the maximum rent.'],
+    ],
+  },
   affordable: {
     id: 'affordable',
     tab: 'Affordable housing kit',

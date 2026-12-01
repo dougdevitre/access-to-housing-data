@@ -17,6 +17,8 @@ Part of the **Access To** civic tech initiative.
 | Write a listing and make sure nothing important is missing | **Write a listing** | A completed listing with a 0–100 score and a list of what's still missing |
 | Make sure an ad or description doesn't break Fair Housing rules | **Fair Housing check** | Risky phrases highlighted, with the reason and a suggested rewording |
 | Publish income-restricted or subsidized homes in a standard format | **Affordable housing kit** | A spreadsheet template, an affordable mode in "Write a listing", and checks for income limits, vouchers and expiring affordability |
+| Put a searchable list of your affordable homes on your website | **Publish a finder** | One self-contained web page residents can filter by rent, bedrooms, vouchers and accessibility, and use to check if they may qualify |
+| Turn HUD's income limits into income and rent tables, or check a household's eligibility | **Income limits** | Limits at 30/50/60/80% AMI by household size, maximum rents by apartment size, and a household check |
 | See what a home really costs each month and whether it fits a household's income | **Monthly cost calculator** | Total monthly cost and share of income, using HUD's 30% / 50% cost-burden levels |
 | Find mistakes in a spreadsheet of listings before importing it | **Check a file** | Every problem labeled *Must fix*, *Should fix* or *FYI*, with how to fix it |
 | Rename your spreadsheet's columns ("Beds", "Zip") to standard names | **Match my columns** | A converted spreadsheet ready to import elsewhere |
@@ -108,7 +110,7 @@ Build once (`npm run build`), then add to your client's MCP config:
 
 Tools: `search_fields`, `get_field`, `list_resources`, `validate_records`, `score_listing`,
 `suggest_field_mappings`, `generate_mock_records`, `query_mock_data`, `check_fair_housing`,
-`list_affordability_fields`, `calculate_monthly_cost`.
+`list_affordability_fields`, `calculate_monthly_cost`, `income_and_rent_limits`.
 All are read-only.
 
 ### Use the core library
@@ -174,6 +176,22 @@ optional `AH_` fields (income limit as % of AMI, program, vouchers accepted, wai
 apply, affordability end date and more). They are clearly labeled as an add-on everywhere,
 excluded from mock data and from code generation unless you opt in.
 Full spec: [docs/affordability-addon.md](docs/affordability-addon.md).
+
+## Affordable housing finder (publish to your own site)
+
+`buildFinderHtml()` turns affordable listings into one self-contained HTML page:
+
+- No outside requests, accounts or server. The agency hosts the file and can embed it with an iframe.
+- Listing values are inserted as text only; links must be http(s). A Content-Security-Policy in the
+  file allows only the finder's own script (by SHA-256 hash), with no inline event handlers.
+- Optional eligibility check uses the area's income limits; what residents type never leaves their device.
+
+## Income and rent limits
+
+Enter the 50% (Very Low-Income) row from HUD's table for your area. The tool derives 60% as 1.2 × 50%
+(the LIHTC convention), uses published 30% and 80% rows if you enter them, and computes maximum rents as
+30% of the income limit at 1 person for a studio or 1.5 persons per bedroom, divided by 12. An estimate-from-median
+mode uses HUD's household-size adjustments and is clearly labeled as an estimate.
 
 ## Fair Housing checker: scope and sources
 

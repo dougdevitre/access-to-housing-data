@@ -4,6 +4,9 @@ import {
   AFFORDABILITY_FIELDS,
   AFFORDABILITY_LOOKUPS,
   calculateMonthlyCost,
+  checkHousehold,
+  limitTables,
+  validateProfile,
   checkFairHousing,
   generateMockRecords,
   isActive,
@@ -187,6 +190,32 @@ export function createMcpServer(index: SchemaIndex, store: MockStore): McpServer
       annotations: readOnly,
     },
     async (input) => json(calculateMonthlyCost(input)),
+  );
+
+  server.registerTool(
+    'income_and_rent_limits',
+    {
+      description:
+        "Given an area's HUD Very Low-Income (50% AMI) limits for 1–8 people, return income limits at 30/50/60/80% AMI and maximum rents for studios to 4 bedrooms (30% of income at 1.5 persons per bedroom; 60% = 1.2 × 50%, the LIHTC convention). Optionally check where a household falls. Estimates; programs may publish their own limits.",
+      inputSchema: {
+        veryLow50: z.array(z.number().positive().max(1_000_000)).length(8),
+        areaName: z.string().max(200).optional(),
+        year: z.number().int().min(2000).max(2100).optional(),
+        householdSize: z.number().int().min(1).max(12).optional(),
+        householdIncomeAnnual: z.number().min(0).max(100_000_000).optional(),
+      },
+      annotations: readOnly,
+    },
+    async ({ veryLow50, areaName, year, householdSize, householdIncomeAnnual }) => {
+      const profile = { areaName: areaName ?? 'Area', year: year ?? new Date().getFullYear(), veryLow50, source: 'hud-published' as const };
+      const errors = validateProfile(profile);
+      if (errors.length) return fail(errors.join(' '));
+      return json({
+        ...limitTables(profile),
+        household:
+          householdSize && householdIncomeAnnual !== undefined ? checkHousehold(profile, householdSize, householdIncomeAnnual) : undefined,
+      });
+    },
   );
 
   return server;

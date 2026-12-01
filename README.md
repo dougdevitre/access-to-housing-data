@@ -61,7 +61,15 @@ Served resources: Property, Member, Office, OpenHouse, Media, Teams, Showing. Ke
 (each listing's `ListAgentKey` is a real Member in the sandbox). It binds to localhost only and
 accepts GET requests only.
 
-### MCP server (Claude Desktop, Claude Code and other MCP clients)
+### Hosted MCP endpoint (add to Claude as a custom connector)
+
+When deployed on Vercel, the same tools are served at `https://<your-domain>/api/mcp`
+(also `/mcp`) using MCP's Streamable HTTP transport. It is stateless, read-only, needs no
+login, and exposes only the public dictionary and fictional data.
+
+In Claude: **Settings → Connectors → Add custom connector**, then paste the URL.
+
+### Local MCP server (Claude Desktop, Claude Code and other MCP clients)
 
 Build once (`npm run build`), then add to your client's MCP config:
 
@@ -119,16 +127,18 @@ access-to-housing-data/
 ## Deploy to Vercel
 
 1. In Vercel, choose **Add New → Project** and import this repository.
-2. Leave the settings as detected. `vercel.json` sets the install command, build command,
-   output folder (`apps/web/dist`) and security headers (strict CSP, HSTS, no framing).
-3. Deploy. The site is fully static and needs no environment variables or secrets.
+2. Leave the settings as detected. `vercel.json` sets the install and build commands; security
+   headers (strict CSP, HSTS, no framing) are set in the generated `config.json`.
+3. Deploy. No environment variables or secrets are needed. The build writes Vercel's Build
+   Output API folder (`.vercel/output`): the static site plus one serverless function for the
+   MCP endpoint (`scripts/vercel-output.mjs`).
 
 Vercel's free Hobby plan is for non-commercial use only; move to a paid plan before using
 the site commercially.
 
 ## Security and privacy
 
-- No backend, no accounts, no analytics, no cookies.
+- No accounts, no analytics, no cookies. The only server code is the read-only MCP endpoint.
 - Uploaded files are read with the browser's File API and processed locally; nothing is
   uploaded. Files are limited to 25 MB in the browser.
 - Mock data is fictional: `example.com` emails, `555-01xx` phone numbers, invented names and places.

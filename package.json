@@ -21,10 +21,12 @@
     "test": "vitest run",
     "typecheck": "tsc -p packages/core && tsc -p packages/cli --noEmit && tsc -p packages/sandbox --noEmit && tsc -p apps/web --noEmit",
     "sandbox": "node packages/sandbox/dist/server.js",
-    "mcp": "node packages/sandbox/dist/mcp.js"
+    "mcp": "node packages/sandbox/dist/mcp.js",
+    "build:vercel": "npm run build && node scripts/vercel-output.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
     "read-excel-file": "^9.3.20",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"

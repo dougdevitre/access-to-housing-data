@@ -1,6 +1,8 @@
 /** Plain-language help for each tool. Written for someone who has never seen a data file. */
 
 export type ToolId =
+  | 'affordable'
+  | 'costs'
   | 'listing'
   | 'fair-housing'
   | 'study'
@@ -33,6 +35,11 @@ export const AUDIENCES: Array<{ title: string; blurb: string; tools: ToolId[] }>
     tools: ['listing', 'fair-housing', 'study'],
   },
   {
+    title: 'Affordable housing and community development',
+    blurb: 'For housing authorities, nonprofits, CDCs, land banks and housing counselors.',
+    tools: ['affordable', 'costs'],
+  },
+  {
     title: 'Cleaning up a spreadsheet of listings',
     blurb: 'For MLS staff, office admins and anyone moving data between systems.',
     tools: ['validate', 'map', 'explore', 'changes'],
@@ -45,6 +52,43 @@ export const AUDIENCES: Array<{ title: string; blurb: string; tools: ToolId[] }>
 ];
 
 export const GUIDES: Record<ToolId, Guide> = {
+  affordable: {
+    id: 'affordable',
+    tab: 'Affordable housing kit',
+    title: 'Affordable housing kit',
+    oneLiner: 'Publish income-restricted and subsidized homes in one standard format that websites, MLSs and partners can all use.',
+    who: 'Housing authorities, affordable housing developers and managers, nonprofits, CDCs and housing counselors.',
+    steps: [
+      'For one home, open "Write a listing" with the affordable-home switch on.',
+      'For many homes, download the spreadsheet template, fill it in, then upload it to "Check a file".',
+      'Fix anything flagged, such as a missing income limit or affordability that ends soon.',
+      'Share the finished file with partners, or post it on your website.',
+    ],
+    youGet: 'Clean, consistent affordable housing data, with checks for income limits, voucher rules and expiring affordability.',
+    words: [
+      ['AMI (Area Median Income)', 'The middle income for your area, set each year by HUD. "60% AMI" means a household can earn up to 60% of that amount.'],
+      ['Housing Choice Voucher', 'Federal rental help (often called Section 8). The household pays about 30% of income and the voucher pays the rest, up to a limit.'],
+      ['LIHTC', 'Low-Income Housing Tax Credit: the largest federal program for building affordable rentals.'],
+    ],
+  },
+  costs: {
+    id: 'costs',
+    tab: 'Monthly cost calculator',
+    title: 'Monthly cost calculator',
+    oneLiner: 'See what a home really costs each month (rent or mortgage plus utilities, taxes and fees) and whether it fits a household’s income.',
+    who: 'Renters, first-time buyers, housing counselors and caseworkers.',
+    steps: [
+      'Choose Renting or Buying.',
+      'Enter the rent or price, plus utilities and any HOA fee. For buying, add taxes and insurance.',
+      'Enter the household’s yearly income before taxes.',
+      'Read the result: under 30% of income is the common guideline for "affordable".',
+    ],
+    youGet: 'A monthly total, the share of income it takes, and the most the household can spend while staying at 30%.',
+    example: 'Tip: In "Write a listing", click "Estimate the monthly cost" to bring that listing’s numbers here.',
+    words: [
+      ['Cost-burdened', 'Spending more than 30% of income on housing. Over 50% is "severely cost-burdened".'],
+    ],
+  },
   listing: {
     id: 'listing',
     tab: 'Write a listing',

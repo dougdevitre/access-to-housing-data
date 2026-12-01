@@ -9,3 +9,5 @@ export * from './mapper.js';
 export * from './changes.js';
 export * from './quiz.js';
 export * from './fair-housing.js';
+export * from './affordability.js';
+export * from './costs.js';

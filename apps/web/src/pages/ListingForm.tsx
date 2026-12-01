@@ -3,18 +3,20 @@ import {
   KEY_PROPERTY_FIELDS,
   PROPERTY_TYPE_CODES,
   checkFairHousing,
+  costInputFromListing,
   fieldLabel,
   generateMockRecords,
   isActive,
   lookupLabel,
   scoreCompleteness,
-  validateRecord,
+  validateRecords,
   type DataRecord,
   type FieldDef,
   type Language,
   type SchemaIndex,
 } from '@access-to-housing-data/core';
 import { download } from '../util';
+import { sendToCalculator } from './CostCalculator';
 
 const INPUT_TYPES = new Set(['String', 'Number', 'Boolean', 'Date', 'Timestamp', 'String List, Single', 'String List, Multi']);
 
@@ -22,27 +24,30 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
   const types = index.lookup('PropertyType').filter((v) => PROPERTY_TYPE_CODES[v.value] && v.value !== 'Commercial Real Estate');
   const [record, setRecord] = useState<DataRecord>({ PropertyType: 'Residential' });
   const [open, setOpen] = useState<Set<string>>(new Set());
+  const [affordable, setAffordable] = useState(() => /affordable=1/.test(window.location.hash));
   const code = PROPERTY_TYPE_CODES[String(record.PropertyType ?? '')] ?? null;
 
   const applicable = useMemo(
     () =>
       index
         .fieldsFor('Property')
-        .filter((f) => f.type && INPUT_TYPES.has(f.type) && (!code || !f.propertyTypes.length || f.propertyTypes.includes(code))),
-    [index, code],
+        .filter((f) => f.type && INPUT_TYPES.has(f.type) && (!code || !f.propertyTypes.length || f.propertyTypes.includes(code)))
+        .filter((f) => affordable || !f.extension),
+    [index, code, affordable],
   );
   const keyFields = applicable.filter((f) => (KEY_PROPERTY_FIELDS as readonly string[]).includes(f.name) && f.name !== 'PropertyType');
   const groups = useMemo(() => {
     const m = new Map<string, FieldDef[]>();
     for (const f of applicable) {
-      if ((KEY_PROPERTY_FIELDS as readonly string[]).includes(f.name)) continue;
+      if ((KEY_PROPERTY_FIELDS as readonly string[]).includes(f.name) || f.extension) continue;
       const g = f.groups[0] ?? 'Other';
       m.set(g, [...(m.get(g) ?? []), f]);
     }
     return [...m].sort((a, b) => a[0].localeCompare(b[0]));
   }, [applicable]);
 
-  const issues = useMemo(() => validateRecord(index, 'Property', record), [index, record]);
+  const affordabilityFields = applicable.filter((f) => f.extension);
+  const issues = useMemo(() => validateRecords(index, 'Property', [record], { affordability: affordable }), [index, record, affordable]);
   const issuesByField = useMemo(() => {
     const m = new Map<string, string[]>();
     for (const i of issues) m.set(i.field, [...(m.get(i.field) ?? []), `${i.message}${i.suggestion ? ` Try: ${i.suggestion}` : ''}`]);
@@ -89,8 +94,27 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
           Showing {applicable.length} fields that apply to this property type. Changing the type clears the form.
         </p>
 
+        <label className="check switch">
+          <input type="checkbox" checked={affordable} onChange={(e) => setAffordable(e.target.checked)} />
+          <span>
+            <strong>This is an affordable or income-restricted home</strong>
+            <span className="muted small"> Adds income limits, program, vouchers, waitlist and how to apply.</span>
+          </span>
+        </label>
+
         <h3>Key fields</h3>
         <div className="form-grid">{keyFields.map(field)}</div>
+
+        {affordable && (
+          <>
+            <h3>Affordability details</h3>
+            <p className="muted small">
+              These fields come from this project's affordability add-on, because the official standard doesn't include them yet.{' '}
+              <a href="#/affordable">Learn more</a>
+            </p>
+            <div className="form-grid">{affordabilityFields.map(field)}</div>
+          </>
+        )}
 
         {fh.findings.length > 0 && (
           <div className="notice warn">
@@ -140,6 +164,13 @@ export function ListingForm({ index, lang }: { index: SchemaIndex; lang: Languag
             <strong>Still missing:</strong> {score.missingKeyFields.join(', ')}
           </p>
         )}
+        <button
+          className="btn block"
+          onClick={() => sendToCalculator(costInputFromListing(record))}
+          disabled={typeof record.ListPrice !== 'number' && typeof record.AH_RestrictedRent !== 'number'}
+        >
+          Estimate the monthly cost
+        </button>
         <button className="btn primary block" disabled={filledCount < 2} onClick={() => download('listing.json', JSON.stringify(record, null, 2), 'application/json')}>
           Download listing
         </button>

@@ -282,3 +282,22 @@ mark.review { background: var(--warn-soft); color: var(--warn); border-bottom: 2
   .tabs { flex-wrap: nowrap; overflow-x: auto; }
   .guide-extra > summary { display: list-item; font-size: 0.9rem; }
 }
+
+/* Affordable housing */
+.type-addon { background: var(--warn-soft); color: var(--warn); }
+.check.switch { align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--accent-soft); margin: 6px 0 4px; }
+.check.switch input { margin-top: 4px; width: 18px; height: 18px; }
+.kit { display: grid; gap: 16px; }
+.kit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.card.as-button { font: inherit; text-align: left; cursor: pointer; }
+.choices { margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+.cost-hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.cost-total { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; }
+.burden-bar { position: relative; height: 14px; background: var(--bg); border-radius: 999px; margin: 6px 0 26px; }
+.burden-fill { height: 100%; border-radius: 999px; background: var(--good); }
+.burden-fill[data-level='cost-burdened'] { background: var(--warn); }
+.burden-fill[data-level='severely-cost-burdened'] { background: var(--bad); }
+.burden-mark { position: absolute; top: 16px; transform: translateX(-50%); font-size: 0.72rem; color: var(--muted); }
+.burden-mark::before { content: ''; position: absolute; top: -16px; left: 50%; width: 2px; height: 14px; background: var(--ink); opacity: 0.35; }
+.cost-summary { font-size: 1.02rem; }
+.guide-extra > summary + .guide-sub { margin-top: 0; }

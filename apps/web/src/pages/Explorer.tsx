@@ -80,6 +80,7 @@ export function Explorer({ index, lang }: { index: SchemaIndex; lang: Language }
                 <span className="fld-name">{f.name}</span>
                 <span className="fld-meta">
                   {lang !== 'en' && <span className="fld-label">{fieldLabel(f, lang)}</span>}
+                  {f.extension && <span className="type type-addon">Add-on</span>}
                   <span className={`type type-${(f.type ?? '').split(',')[0]?.replace(/\s/g, '')}`}>{f.type}</span>
                 </span>
               </button>
@@ -143,6 +144,11 @@ function FieldDetail({ index, field: f, lang }: { index: SchemaIndex; field: Fie
         {f.es && <span title="Español">ES · {f.es}</span>}
       </div>
       {f.definition && <p className="definition">{f.definition}</p>}
+      {f.extension && (
+        <div className="notice warn small">
+          This field is part of this project's <a href="#/affordable">affordability add-on</a>, not the official RESO standard.
+        </div>
+      )}
 
       <dl className="facts">
         <dt>Type</dt>

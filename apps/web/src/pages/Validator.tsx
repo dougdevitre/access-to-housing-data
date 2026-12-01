@@ -61,7 +61,13 @@ export function Validator({ index }: { index: SchemaIndex }) {
   };
 
   const issues = useMemo<Issue[]>(
-    () => (data ? validateRecords(index, resource, data.records, { coerceStrings: data.fromCsv }) : []),
+    () =>
+      data
+        ? validateRecords(index, resource, data.records, {
+            coerceStrings: data.fromCsv,
+            affordability: data.records.some((r) => r && typeof r === 'object' && Object.keys(r).some((k) => k.startsWith('AH_'))),
+          })
+        : [],
     [index, resource, data],
   );
   const scores = useMemo(

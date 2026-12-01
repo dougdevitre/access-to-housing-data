@@ -6,15 +6,15 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { SchemaIndex, type Schema } from '@access-to-housing-data/core';
+import { SchemaIndex, withAffordabilityAddOn, type Schema } from '@access-to-housing-data/core';
 import { MockStore } from './store.js';
 import { createMcpServer } from './tools.js';
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 export function createHttpMcpHandler(schema: Schema) {
-  const index = new SchemaIndex(schema);
-  const store = new MockStore(index, { count: 200 });
+  const index = new SchemaIndex(withAffordabilityAddOn(schema));
+  const store = new MockStore(new SchemaIndex(schema), { count: 200 });
 
   return async function handler(req: IncomingMessage & { body?: unknown }, res: ServerResponse): Promise<void> {
     res.setHeader('Access-Control-Allow-Origin', '*');

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { SchemaIndex, type Language, type Schema } from '@access-to-housing-data/core';
+import { SchemaIndex, withAffordabilityAddOn, type Language, type Schema } from '@access-to-housing-data/core';
 import { Explorer } from './pages/Explorer';
 import { Codegen } from './pages/Codegen';
 import { MockData } from './pages/MockData';
 import { Validator } from './pages/Validator';
 import { Home } from './pages/Home';
 import { Guide } from './Guide';
+import { AffordableKit } from './pages/AffordableKit';
+import { CostCalculator } from './pages/CostCalculator';
 import { GUIDES, type ToolId } from './guides';
 import { Mapper } from './pages/Mapper';
 import { Changes } from './pages/Changes';
@@ -15,7 +17,7 @@ import { FairHousing } from './pages/FairHousing';
 
 const TABS: Array<{ id: string; label: string }> = [
   { id: 'home', label: 'Home' },
-  ...(['listing', 'fair-housing', 'validate', 'map', 'explore', 'study', 'changes', 'mock', 'codegen'] as ToolId[]).map((id) => ({
+  ...(['listing', 'fair-housing', 'affordable', 'costs', 'validate', 'map', 'explore', 'study', 'changes', 'mock', 'codegen'] as ToolId[]).map((id) => ({
     id,
     label: GUIDES[id].tab,
   })),
@@ -23,7 +25,7 @@ const TABS: Array<{ id: string; label: string }> = [
 type TabId = string;
 
 function tabFromHash(): TabId {
-  const h = window.location.hash.replace('#/', '').split('/')[0];
+  const h = window.location.hash.replace('#/', '').split('/')[0]?.split('?')[0];
   return TABS.find((t) => t.id === h)?.id ?? 'home';
 }
 
@@ -41,12 +43,18 @@ export function App() {
       })
       .then(setSchema)
       .catch((e: Error) => setError(e.message));
-    const onHash = () => setTab(tabFromHash());
+    const onHash = () => {
+      const next = tabFromHash();
+      setTab((cur) => {
+        if (cur !== next) window.scrollTo(0, 0);
+        return next;
+      });
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const index = useMemo(() => (schema ? new SchemaIndex(schema) : null), [schema]);
+  const index = useMemo(() => (schema ? new SchemaIndex(withAffordabilityAddOn(schema)) : null), [schema]);
 
   return (
     <div className="app">
@@ -82,7 +90,7 @@ export function App() {
         {tab !== 'home' && <Guide id={tab as ToolId} />}
         {tab === 'home' && <Home />}
         {error && <div className="notice error">Could not load the schema ({error}). Try refreshing.</div>}
-        {!index && !error && tab !== 'fair-housing' && tab !== 'home' && <div className="loading">Loading dictionary…</div>}
+        {!index && !error && !['fair-housing', 'home', 'costs', 'affordable'].includes(tab) && <div className="loading">Loading dictionary…</div>}
         {index && tab === 'explore' && <Explorer index={index} lang={lang} />}
         {index && tab === 'codegen' && <Codegen index={index} />}
         {index && tab === 'mock' && <MockData index={index} />}
@@ -92,6 +100,8 @@ export function App() {
         {index && tab === 'changes' && <Changes index={index} />}
         {index && tab === 'study' && <Study index={index} />}
         {tab === 'fair-housing' && <FairHousing />}
+        {tab === 'costs' && <CostCalculator />}
+        {tab === 'affordable' && <AffordableKit />}
       </main>
 
       <footer className="footer">

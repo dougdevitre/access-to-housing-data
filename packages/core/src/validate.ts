@@ -1,4 +1,5 @@
 import { SchemaIndex, isActive } from './schema-index.js';
+import { checkAffordability } from './affordability.js';
 import type { DataRecord, FieldDef, LookupValue } from './types.js';
 
 export type Severity = 'error' | 'warning' | 'info';
@@ -18,7 +19,8 @@ export type IssueCode =
   | 'LOOKUP_NOT_ALLOWED'
   | 'LOOKUP_NONSTANDARD'
   | 'LOOKUP_CASE'
-  | 'MULTI_AS_STRING';
+  | 'MULTI_AS_STRING'
+  | 'AFFORDABILITY';
 
 export interface Issue {
   recordIndex: number;
@@ -37,6 +39,8 @@ export interface ValidateOptions {
   coerceStrings?: boolean;
   /** Report fields not in the dictionary. Local/custom fields are allowed by the standard, so default is 'info'. */
   unknownFieldSeverity?: Severity | 'off';
+  /** Also run the affordability add-on's cross-field checks (Property only). */
+  affordability?: boolean;
 }
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -60,7 +64,24 @@ export function validateRecords(
       },
     ];
   }
-  return records.flatMap((r, i) => validateRecord(index, resource, r, i, opts));
+  return records.flatMap((r, i) => {
+    const base = validateRecord(index, resource, r, i, opts);
+    if (opts.affordability && resource === 'Property' && r && typeof r === 'object' && !Array.isArray(r)) {
+      const rec = opts.coerceStrings ? coerceRecord(index, resource, r as DataRecord) : (r as DataRecord);
+      return [...base, ...checkAffordability(rec, i)];
+    }
+    return base;
+  });
+}
+
+/** Converts a CSV-style record's text values to each field's type. */
+export function coerceRecord(index: SchemaIndex, resource: string, record: DataRecord): DataRecord {
+  const out: DataRecord = {};
+  for (const [k, v] of Object.entries(record)) {
+    const f = index.field(resource, k);
+    out[k] = f && typeof v === 'string' && v.trim() !== '' ? coerce(f, v) : v;
+  }
+  return out;
 }
 
 export function validateRecord(

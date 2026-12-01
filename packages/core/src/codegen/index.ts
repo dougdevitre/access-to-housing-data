@@ -18,6 +18,8 @@ export interface CodegenOptions {
   includeInactive?: boolean;
   /** Restrict to these field names (applies to every resource). */
   onlyFields?: string[];
+  /** Include add-on (non-standard) fields such as the affordability add-on. Default false. */
+  includeExtensions?: boolean;
 }
 
 const SAFE_IDENT = /^[A-Za-z][A-Za-z0-9_]*$/;
@@ -38,7 +40,7 @@ function context(index: SchemaIndex, opts: CodegenOptions): Ctx {
       r,
       index
         .fieldsFor(r, { includeInactive: opts.includeInactive })
-        .filter((f) => SAFE_IDENT.test(f.name) && (!only || only.has(f.name)))
+        .filter((f) => SAFE_IDENT.test(f.name) && (!only || only.has(f.name)) && (opts.includeExtensions || !f.extension))
         .sort((a, b) => a.name.localeCompare(b.name)),
     );
   }

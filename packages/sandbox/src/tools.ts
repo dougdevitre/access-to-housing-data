@@ -1,6 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import {
+  AFFORDABILITY_FIELDS,
+  AFFORDABILITY_LOOKUPS,
+  calculateMonthlyCost,
   checkFairHousing,
   generateMockRecords,
   isActive,
@@ -55,12 +58,13 @@ export function createMcpServer(index: SchemaIndex, store: MockStore): McpServer
   server.registerTool(
     'validate_records',
     {
-      description: 'Validate records against a resource: types, dates, lengths and lookup values, with suggested fixes.',
+      description:
+        'Validate records against a resource: types, dates, lengths and lookup values, with suggested fixes. Property records may include AH_ affordability add-on fields, which are checked too.',
       inputSchema: { resource: z.string(), records: z.array(z.record(z.string(), z.unknown())).max(1000) },
       annotations: readOnly,
     },
     async ({ resource, records }) => {
-      const issues = validateRecords(index, resource, records);
+      const issues = validateRecords(index, resource, records, { affordability: true });
       return json({
         errors: issues.filter((i) => i.severity === 'error').length,
         warnings: issues.filter((i) => i.severity === 'warning').length,
@@ -139,6 +143,50 @@ export function createMcpServer(index: SchemaIndex, store: MockStore): McpServer
       annotations: readOnly,
     },
     async ({ text }) => json(checkFairHousing(text)),
+  );
+
+  server.registerTool(
+    'list_affordability_fields',
+    {
+      description:
+        "List this project's affordability add-on fields (AH_ prefix) for income-restricted and subsidized housing, with allowed choices. These are not part of the official RESO standard.",
+      inputSchema: {},
+      annotations: readOnly,
+    },
+    async () =>
+      json(
+        AFFORDABILITY_FIELDS.map((f) => ({
+          name: f.name,
+          label: f.displayName,
+          type: f.type,
+          definition: f.definition,
+          choices: f.lookupName ? AFFORDABILITY_LOOKUPS[f.lookupName]?.map((v) => v.value) : undefined,
+        })),
+      ),
+  );
+
+  server.registerTool(
+    'calculate_monthly_cost',
+    {
+      description:
+        "Estimate a home's total monthly housing cost (rent or mortgage, taxes, insurance, HOA, utilities) and compare it with household income using HUD's 30% / 50% cost-burden levels. Estimates only; not financial advice.",
+      inputSchema: {
+        mode: z.enum(['rent', 'buy']),
+        householdIncomeAnnual: z.number().min(0).max(100_000_000),
+        rentMonthly: z.number().min(0).max(10_000_000).optional(),
+        price: z.number().min(0).max(1_000_000_000).optional(),
+        downPayment: z.number().min(0).max(1_000_000_000).optional(),
+        interestRatePct: z.number().min(0).max(50).optional(),
+        termYears: z.number().int().min(1).max(50).optional(),
+        propertyTaxAnnual: z.number().min(0).max(100_000_000).optional(),
+        insuranceAnnual: z.number().min(0).max(100_000_000).optional(),
+        hoaMonthly: z.number().min(0).max(10_000_000).optional(),
+        utilitiesMonthly: z.number().min(0).max(10_000_000).optional(),
+        otherMonthly: z.number().min(0).max(10_000_000).optional(),
+      },
+      annotations: readOnly,
+    },
+    async (input) => json(calculateMonthlyCost(input)),
   );
 
   return server;

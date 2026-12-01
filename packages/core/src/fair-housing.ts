@@ -15,17 +15,22 @@ export type FairHousingCategory =
   | 'race-color-national-origin'
   | 'sex'
   | 'disability'
-  | 'steering';
+  | 'steering'
+  | 'source-of-income';
 
 /** likely: matches an explicit preference/limitation of the kind HUD's guidance describes. review: depends on context. */
 export type FairHousingLevel = 'likely' | 'review';
 
-export type FairHousingSource = 'hud-1995' | 'industry-practice';
+export type FairHousingSource = 'hud-1995' | 'industry-practice' | 'hud-source-of-income';
 
 export const FAIR_HOUSING_SOURCES: Record<FairHousingSource, { title: string; url: string }> = {
   'hud-1995': {
     title: 'HUD, Guidance Regarding Advertisements Under §804(c) of the Fair Housing Act (Jan. 9, 1995)',
     url: 'https://www.hud.gov/sites/documents/doc_7784.pdf',
+  },
+  'hud-source-of-income': {
+    title: 'HUD, Source of Income Protections for Housing Choice Voucher Holders (map of state and local laws)',
+    url: 'https://www.hud.gov/helping-americans/housing-choice-vouchers-income-protect',
   },
   'industry-practice': {
     title: '24 CFR 100.75 (discriminatory advertisements). Flags marked “review” that cite this reflect common brokerage practice, not a specific HUD example.',
@@ -40,6 +45,7 @@ export const CATEGORY_LABELS: Record<FairHousingCategory, string> = {
   sex: 'Sex',
   disability: 'Disability',
   steering: 'Possible steering',
+  'source-of-income': 'Source of income (state and local laws)',
 };
 
 interface Rule {
@@ -193,6 +199,19 @@ const RULES: Rule[] = [
     pattern: /\bno\s+(?:wheelchairs?|handicapped|disabled|service animals|assistance animals|mentally ill)\b|\b(?:must\s+be\s+)?able[- ]bodied\b|\bnot\s+(?:suitable|suited)\s+for\s+(?:the\s+)?(?:handicapped|disabled|wheelchairs?)\b/gi,
     message: 'Explicit exclusion or limitation based on disability (HUD cites "no wheelchairs").',
     suggestion: 'Remove it. Describing features is fine (e.g., "fourth-floor walk-up", "wheelchair ramp").',
+  },
+
+  // ---- Source of income (state and local laws; not a federal protected class) ----
+  {
+    id: 'source-of-income',
+    category: 'source-of-income',
+    level: 'review',
+    source: 'hud-source-of-income',
+    pattern:
+      /\bno\s+(?:section\s*8|sec\.?\s*8|(?:housing\s+)?vouchers?|hcv|housing\s+(?:assistance|choice\s+vouchers?)|government\s+assistance|subsid(?:y|ies|ized\s+tenants?))\b|\b(?:section\s*8|(?:housing\s+)?vouchers?)\s+(?:not\s+(?:accepted|allowed)|need\s+not\s+apply)\b|\b(?:employment|job)\s+income\s+only\b|\bmust\s+(?:be\s+employed|have\s+a\s+job)\b/gi,
+    message:
+      'Turns away people based on where their rent money comes from (for example, a housing voucher). Federal Fair Housing law does not cover this, but many states and cities prohibit it.',
+    suggestion: 'Check your state and local law. If you screen tenants, state criteria that apply to everyone, such as an income-to-rent ratio that counts voucher payments.',
   },
 
   // ---- Steering (industry practice, not in the 1995 memo) ----

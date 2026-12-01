@@ -16,6 +16,8 @@ Part of the **Access To** civic tech initiative.
 |---|---|---|
 | Write a listing and make sure nothing important is missing | **Write a listing** | A completed listing with a 0–100 score and a list of what's still missing |
 | Make sure an ad or description doesn't break Fair Housing rules | **Fair Housing check** | Risky phrases highlighted, with the reason and a suggested rewording |
+| Publish income-restricted or subsidized homes in a standard format | **Affordable housing kit** | A spreadsheet template, an affordable mode in "Write a listing", and checks for income limits, vouchers and expiring affordability |
+| See what a home really costs each month and whether it fits a household's income | **Monthly cost calculator** | Total monthly cost and share of income, using HUD's 30% / 50% cost-burden levels |
 | Find mistakes in a spreadsheet of listings before importing it | **Check a file** | Every problem labeled *Must fix*, *Should fix* or *FYI*, with how to fix it |
 | Rename your spreadsheet's columns ("Beds", "Zip") to standard names | **Match my columns** | A converted spreadsheet ready to import elsewhere |
 | Find out what a field like "StandardStatus" means | **Look up a field** | A plain definition and the list of allowed choices, in English, French or Spanish |
@@ -105,7 +107,8 @@ Build once (`npm run build`), then add to your client's MCP config:
 ```
 
 Tools: `search_fields`, `get_field`, `list_resources`, `validate_records`, `score_listing`,
-`suggest_field_mappings`, `generate_mock_records`, `query_mock_data`, `check_fair_housing`.
+`suggest_field_mappings`, `generate_mock_records`, `query_mock_data`, `check_fair_housing`,
+`list_affordability_fields`, `calculate_monthly_cost`.
 All are read-only.
 
 ### Use the core library
@@ -164,6 +167,14 @@ the site commercially.
 - Mock data is fictional: `example.com` emails, `555-01xx` phone numbers, invented names and places.
 - The Content Security Policy blocks third-party scripts and outbound connections.
 
+## Affordability add-on
+
+The official dictionary has no fields for income-restricted housing, so this project adds 16
+optional `AH_` fields (income limit as % of AMI, program, vouchers accepted, waitlist, how to
+apply, affordability end date and more). They are clearly labeled as an add-on everywhere,
+excluded from mock data and from code generation unless you opt in.
+Full spec: [docs/affordability-addon.md](docs/affordability-addon.md).
+
 ## Fair Housing checker: scope and sources
 
 The checker flags wording for **human review**. It is not legal advice and does not decide
@@ -176,6 +187,9 @@ whether an ad is lawful.
 - **Review** rules (school-quality and neighborhood-character wording, language requirements)
   reflect common brokerage practice, not specific HUD examples, and are labeled that way.
 - It covers federal protected classes only. State and local laws can add protected classes.
+- **Source of income** ("No Section 8", "vouchers not accepted") is flagged for review. It is not
+  a federal protected class, but many states and cities prohibit it. HUD keeps a map of these laws:
+  <https://www.hud.gov/helping-americans/housing-choice-vouchers-income-protect>
 - Regulation: 24 CFR 100.75, <https://www.ecfr.gov/current/title-24/subtitle-B/chapter-I/subchapter-A/part-100/subpart-B/section-100.75>
 
 ## Roadmap ideas

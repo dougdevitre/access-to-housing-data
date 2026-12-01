@@ -19,7 +19,7 @@ export function generateMockRecords(index: SchemaIndex, resource: string, opts: 
   const count = Math.max(0, Math.min(10_000, Math.floor(opts.count ?? 10)));
   const fillRate = Math.max(0, Math.min(1, opts.fillRate ?? 0.3));
   const rng = mulberry32(opts.seed ?? 42);
-  const fields = index.fieldsFor(resource).filter((f) => f.type !== 'Resource' && f.type !== 'Collection');
+  const fields = index.fieldsFor(resource).filter((f) => f.type !== 'Resource' && f.type !== 'Collection' && !f.extension);
   const keyField = index.keyField(resource)?.name;
   const required = new Set<string>(resource === 'Property' ? KEY_PROPERTY_FIELDS : keyField ? [keyField] : []);
 
@@ -115,7 +115,9 @@ function mockNumber(f: FieldDef, rng: Rng): number {
   else if (/YearBuilt|Year$/.test(n)) v = int(rng, 1900, 2025);
   else if (/PhotosCount/.test(n)) v = int(rng, 5, 40);
   else if (/Bedrooms|Bathrooms|Stories|Levels|Fireplaces|Garage|Carport|Parking|Rooms|Units/.test(n)) v = int(rng, 0, 6);
-  else if (/Price|Amount|Fee|Rent|Tax|Income|Expense|Cost|Value|Deposit|Assessment/.test(n)) v = int(rng, 50, 9000);
+  else if (/Fee|Dues/.test(n)) v = int(rng, 2, 60) * 10;
+  else if (/^Tax|Tax(Annual|Assessed)/.test(n)) v = int(rng, 6, 120) * 100;
+  else if (/Price|Amount|Rent|Income|Expense|Cost|Value|Deposit|Assessment/.test(n)) v = int(rng, 50, 9000);
   else if (/Area|Size|SquareFeet|Footage/.test(n)) v = int(rng, 400, 5000);
   else if (/Days|Dom|Cdom/.test(n)) v = int(rng, 0, 180);
   else if (/Percent|Rate|Ratio/.test(n)) v = rng() * 100;

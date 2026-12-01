@@ -6,16 +6,17 @@ export function Codegen({ index }: { index: SchemaIndex }) {
   const [resources, setResources] = useState<string[]>(['Property']);
   const [target, setTarget] = useState<CodegenTarget>('typescript');
   const [includeInactive, setIncludeInactive] = useState(false);
+  const [includeExtensions, setIncludeExtensions] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const result = useMemo(() => {
     if (!resources.length) return { code: '', error: 'Choose at least one resource.' };
     try {
-      return { code: generateCode(index, target, { resources, includeInactive }), error: null };
+      return { code: generateCode(index, target, { resources, includeInactive, includeExtensions }), error: null };
     } catch (e) {
       return { code: '', error: (e as Error).message };
     }
-  }, [index, resources, target, includeInactive]);
+  }, [index, resources, target, includeInactive, includeExtensions]);
 
   const meta = CODEGEN_TARGETS.find((t) => t.id === target)!;
   const filename = `${resources.length === 1 ? resources[0]!.toLowerCase() : 'housing-data'}.${target === 'zod' ? 'schema.ts' : target === 'dynamodb-cdk' ? 'tables.ts' : meta.extension}`;
@@ -36,6 +37,9 @@ export function Codegen({ index }: { index: SchemaIndex }) {
         </div>
         <label className="check">
           <input type="checkbox" checked={includeInactive} onChange={(e) => setIncludeInactive(e.target.checked)} /> Include inactive fields
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={includeExtensions} onChange={(e) => setIncludeExtensions(e.target.checked)} /> Include affordability add-on
         </label>
 
         <h2 className="panel-title">Resources ({resources.length})</h2>

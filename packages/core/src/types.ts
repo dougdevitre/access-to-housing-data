@@ -37,6 +37,8 @@ export interface FieldDef {
   addedInVersion: string | null;
   revisedDate: string | null;
   wikiUrl: string | null;
+  /** Set when the field comes from an add-on rather than the official dictionary. */
+  extension?: string;
 }
 
 export interface LookupValue {

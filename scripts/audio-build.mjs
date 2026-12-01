@@ -251,6 +251,45 @@ async function music() {
   return problems;
 }
 
+/**
+ * Caption timing without word timestamps: split the transcript into sentences, place sentence
+ * boundaries by length, then snap each boundary to the nearest pause ffmpeg finds in the audio.
+ */
+function estimateCues(file, text, anchors) {
+  const out = (() => {
+    try {
+      return execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i "${file}" -af silencedetect=noise=-38dB:d=0.18 -f null - 2>&1`], { encoding: 'utf8' });
+    } catch (e) {
+      return String(e.stdout ?? '');
+    }
+  })();
+  const starts = [...out.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const ends = [...out.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const pauses = starts.map((st, i) => ({ st, en: ends[i] ?? st })).filter((p) => p.st > 0.2);
+  const dur = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }).trim());
+  const speechStart = 0.05;
+  const speechEnd = Math.max(speechStart + 0.5, dur - 0.3);
+  const sentences = text.split(/(?<=[.!?…])\s+/).map((x) => x.trim()).filter(Boolean);
+  const total = sentences.reduce((a, x) => a + x.length, 0) || 1;
+  const bounds = [];
+  let acc = 0;
+  for (let i = 0; i < sentences.length - 1; i++) {
+    acc += sentences[i].length;
+    const guess = speechStart + (acc / total) * (speechEnd - speechStart);
+    const prev = bounds.at(-1)?.en ?? speechStart;
+    const near = pauses.filter((p) => p.st > prev + 0.3 && Math.abs((p.st + p.en) / 2 - guess) < 1.6).sort((a, b) => Math.abs((a.st + a.en) / 2 - guess) - Math.abs((b.st + b.en) / 2 - guess))[0];
+    bounds.push(near ? { st: near.st, en: near.en } : { st: guess, en: guess });
+  }
+  const anchorAt = anchors.map((a) => sentences.findIndex((t) => t.toLowerCase().includes(a.toLowerCase())));
+  return sentences.map((t, i) => {
+    let step;
+    anchorAt.forEach((at, k) => {
+      if (at >= 0 && at <= i) step = k;
+    });
+    return { start: r3(i === 0 ? speechStart : bounds[i - 1].en), end: r3(i === sentences.length - 1 ? speechEnd : bounds[i].st), text: t, ...(step === undefined ? {} : { step }) };
+  });
+}
+
 // ---------- import takes made in ElevenLabs (for example through the ElevenLabs connector) ----------
 async function importTakes(file) {
   const list = readJson(join(ROOT, file));
@@ -265,17 +304,25 @@ async function importTakes(file) {
     if (!res.ok) throw new Error(`${it.id}: download failed (HTTP ${res.status}); signed links expire, so make a fresh import`);
     const master = join(TAKES_DIR, `${it.id}_${it.lang}.import.mp3`);
     writeFileSync(master, Buffer.from(await res.arrayBuffer()));
-    const realWords = it.words.filter((w) => !/^\[.*\]$/.test(w.text.trim()));
-    const t0 = realWords[0]?.start ?? 0;
-    const cues = cuesFromWords(it.words, s.stepAnchors ?? []).map((c) => ({ ...c, start: r3(Math.max(0, c.start - t0 + 0.05)), end: r3(Math.max(0, c.end - t0 + 0.05)) }));
-    console.log(`import ${it.id} (${it.lang})`);
+    let cues = null;
+    if (it.words?.length) {
+      const realWords = it.words.filter((w) => !/^\[.*\]$/.test(w.text.trim()));
+      const t0 = realWords[0]?.start ?? 0;
+      cues = cuesFromWords(it.words, s.stepAnchors ?? []).map((c) => ({ ...c, start: r3(Math.max(0, c.start - t0 + 0.05)), end: r3(Math.max(0, c.end - t0 + 0.05)) }));
+    }
+    console.log(`import ${it.id} (${it.lang})${cues ? '' : '  (captions timed from pauses)'}`);
     problems.push(
       ...publish(it.id, 'vo', it.lang, master, {
         page: s.guide,
         trigger: s.trigger,
-        fields: { textHash: narrationHash(s, it.settingsRef), settingsRef: it.settingsRef, model: it.model, voiceRef: it.lang.toUpperCase(), source: 'elevenlabs-flow', cues },
+        fields: { textHash: narrationHash(s, it.settingsRef), settingsRef: it.settingsRef, model: it.model, voiceRef: it.lang.toUpperCase(), source: 'elevenlabs-flow', ...(cues ? { cues } : {}) },
       }),
     );
+    if (!cues) {
+      const rec = manifest.files.find((f) => f.id === it.id && f.lang === it.lang);
+      rec.cues = estimateCues(join(PUBLIC_AUDIO, rec.src.replace(/^\/audio\//, '')), s.text, s.stepAnchors ?? []);
+      rec.cueTiming = 'estimated';
+    }
   }
   return problems;
 }

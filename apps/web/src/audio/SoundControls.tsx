@@ -59,8 +59,8 @@ export function SoundMenu() {
                     const wasOff = a.mode === 'off';
                     a.setMode(m);
                     if (m === 'off') return;
-                    a.sfx('sound-on');
-                    if (wasOff) a.moment('sound-on');
+                    a.sfx('sound-on', m);
+                    if (wasOff) a.moment('sound-on', m);
                   }}
                 />
                 {label}

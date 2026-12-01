@@ -23,8 +23,9 @@ interface AudioApi {
   toggle: () => void;
   seek: (seconds: number) => void;
   stopAll: () => void;
-  sfx: (event: string) => void;
-  moment: (id: string) => void;
+  /** `asMode` lets a caller that just changed the mode play a sound before the new mode reaches state. */
+  sfx: (event: string, asMode?: SoundMode) => void;
+  moment: (id: string, asMode?: SoundMode) => void;
   blocked: boolean;
 }
 
@@ -198,16 +199,16 @@ export function AudioProvider({ children, page }: { children: ReactNode; page: s
         if (voice.current) voice.current.currentTime = Math.max(0, s);
       },
       stopAll,
-      sfx: (event) => {
-        if (!allows(effectiveMode, 'sfx')) return;
+      sfx: (event, asMode) => {
+        if (!allows(asMode ?? effectiveMode, 'sfx')) return;
         const e = findAudio(manifest, `sfx_${event}`, lang);
         if (!e || !sfxGate.current.shouldPlay(performance.now(), !!nowRef.current && !nowRef.current.paused)) return;
         const a = new Audio(e.src);
         a.volume = volume * 0.7;
         a.play().catch(() => undefined);
       },
-      moment: (id) => {
-        if (!allows(effectiveMode, 'vo')) return;
+      moment: (id, asMode) => {
+        if (!allows(asMode ?? effectiveMode, 'vo')) return;
         const e = findAudio(manifest, `vo_m-${id}`, lang) ?? findAudio(manifest, `vo_${id}`, lang);
         if (!e || !moments.current.shouldPlay(id, performance.now(), !!nowRef.current && !nowRef.current.paused)) return;
         startVoice(e, null);

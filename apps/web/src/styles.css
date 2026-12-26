@@ -367,6 +367,9 @@ a.btn.primary { color: #fff; }
 .dialog-body h2 { margin: 0; font-size: 1.15rem; }
 .dialog textarea { width: 100%; }
 .footer-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 8px; }
+.support-line { margin: 8px 0 0; font-size: 0.875rem; }
+.support-links { white-space: nowrap; }
+.support-line a { display: inline-block; padding: 12px 0; font-weight: 600; }
 
 /* Fix in place */
 .fixbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 4px; }

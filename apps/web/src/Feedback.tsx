@@ -4,6 +4,8 @@ import { copyText } from './util';
 import { useAudio } from './audio/AudioProvider';
 
 const REPO_ISSUES = 'https://github.com/dougdevitre/access-to-housing-data/issues/new';
+/** The public contact address on dougdevitre.org, which has no contact form. */
+const EMAIL = 'dougdevitre@gmail.com';
 
 /** Feedback button. Nothing is sent from this site: the person chooses where their note goes. */
 export function Feedback() {
@@ -64,11 +66,8 @@ export function Feedback() {
             </button>
           </div>
           <p className="small muted">
-            {tr('To send privately, paste your copied note into the contact form at ', 'Para enviar en privado, pegue su nota en el formulario de contacto de ')}
-            <a href="https://dougdevitre.org" target="_blank" rel="noreferrer">
-              dougdevitre.org
-            </a>
-            .
+            {tr('To send privately, copy your note and paste it into an email to ', 'Para enviar en privado, copie su nota y péguela en un correo electrónico a ')}
+            <a href={`mailto:${EMAIL}?subject=${encodeURIComponent('Access to Housing Data feedback')}`}>{EMAIL}</a>.
           </p>
         </form>
       </dialog>

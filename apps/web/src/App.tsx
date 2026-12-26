@@ -149,10 +149,35 @@ export function App() {
           <a href="https://github.com/dougdevitre/access-to-housing-data" target="_blank" rel="noreferrer">
             {ui === 'es' ? 'Código en GitHub' : 'Source on GitHub'}
           </a>
+          <SupportLine />
         </footer>
       </div>
       </AudioProvider>
     </LangContext.Provider>
+  );
+}
+
+/** Says first that the site is free. Both links go to Doug Devitre, who builds it. */
+function SupportLine() {
+  const tr = useTr();
+  const newTab = tr('(opens in a new tab)', '(se abre en una pestaña nueva)');
+  return (
+    <p className="support-line">
+      {tr(
+        'This site is free, and you never have to pay to use it. If you’d like to support its development:',
+        'Este sitio es gratis y nunca tiene que pagar para usarlo. Si desea apoyar su desarrollo:',
+      )}{' '}
+      <span className="support-links">
+        <a href="https://venmo.com/u/dougdevitre" target="_blank" rel="noopener noreferrer">
+          Venmo<span className="sr-only"> {newTab}</span>
+        </a>{' '}
+        {tr('or', 'o')}{' '}
+        <a href="https://cash.app/$DougDevitre" target="_blank" rel="noopener noreferrer">
+          Cash App<span className="sr-only"> {newTab}</span>
+        </a>
+        .
+      </span>
+    </p>
   );
 }
 

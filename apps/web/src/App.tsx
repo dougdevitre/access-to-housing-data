@@ -135,23 +135,26 @@ export function App() {
 
         <footer className="footer">
           <SiteNotice />
-          <div className="footer-row">
-            <Feedback />
-            <a className="btn link" href="#/home">
-              {ui === 'es' ? 'Todas las herramientas' : 'All tools'}
+          {/* Left out of printouts. The notice above is not. */}
+          <div className="no-print">
+            <div className="footer-row">
+              <Feedback />
+              <a className="btn link" href="#/home">
+                {ui === 'es' ? 'Todas las herramientas' : 'All tools'}
+              </a>
+            </div>
+            {ui === 'es'
+              ? 'Un proyecto de Access To por Doug Devitre · Código abierto (MIT). Sin afiliación ni respaldo de RESO. Las definiciones de campos derivan del Diccionario de Datos RESO bajo la licencia EULA de RESO. Sus archivos se quedan en su navegador.'
+              : 'An Access To project by Doug Devitre · Open source (MIT). Not affiliated with or endorsed by RESO. Field definitions derived from the RESO Data Dictionary under the RESO EULA. Files you check stay in your browser.'}{' '}
+            <a href="https://dougdevitre.org" target="_blank" rel="noreferrer">
+              dougdevitre.org
+            </a>{' '}
+            ·{' '}
+            <a href="https://github.com/dougdevitre/access-to-housing-data" target="_blank" rel="noreferrer">
+              {ui === 'es' ? 'Código en GitHub' : 'Source on GitHub'}
             </a>
+            <SupportLine />
           </div>
-          {ui === 'es'
-            ? 'Un proyecto de Access To por Doug Devitre · Código abierto (MIT). Sin afiliación ni respaldo de RESO. Las definiciones de campos derivan del Diccionario de Datos RESO bajo la licencia EULA de RESO. Sus archivos se quedan en su navegador.'
-            : 'An Access To project by Doug Devitre · Open source (MIT). Not affiliated with or endorsed by RESO. Field definitions derived from the RESO Data Dictionary under the RESO EULA. Files you check stay in your browser.'}{' '}
-          <a href="https://dougdevitre.org" target="_blank" rel="noreferrer">
-            dougdevitre.org
-          </a>{' '}
-          ·{' '}
-          <a href="https://github.com/dougdevitre/access-to-housing-data" target="_blank" rel="noreferrer">
-            {ui === 'es' ? 'Código en GitHub' : 'Source on GitHub'}
-          </a>
-          <SupportLine />
         </footer>
       </div>
       </AudioProvider>

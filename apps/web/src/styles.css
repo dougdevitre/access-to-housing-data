@@ -407,14 +407,16 @@ a.btn.primary { color: #fff; }
 .print-only { display: none; }
 @media print {
   :root { background: #fff; font-size: 12pt; }
-  .topbar, .footer, .no-print, .controls, .guide-body, .skip-link, .share-row, .wizard-nav, .progress, .menus { display: none !important; }
+  .topbar, .no-print, .controls, .guide-body, .skip-link, .share-row, .wizard-nav, .progress, .menus { display: none !important; }
   .print-only { display: block; }
   .two-col { display: block !important; }
   .panel { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
   .main { padding: 0 !important; max-width: none !important; }
   a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.8em; color: #555; }
   .term-btn { display: none; }
-  .stat, .notice { break-inside: avoid; }
+  .footer { padding: 14pt 0 0; border: 0; }
+  .site-notice { max-width: none; margin: 0; }
+  .stat, .notice, .site-notice { break-inside: avoid; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }

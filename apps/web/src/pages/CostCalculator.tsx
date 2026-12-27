@@ -165,7 +165,7 @@ export function CostCalculator() {
 
         <p className="cost-summary">{r.summary}</p>
 
-        <table className="table compact">
+        <table className="table compact wrap">
           <tbody>
             {r.lines.map((l) => (
               <tr key={l.label}>

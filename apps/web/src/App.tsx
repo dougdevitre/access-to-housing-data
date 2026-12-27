@@ -7,6 +7,7 @@ import { LangContext, uiFor, useTr } from './i18n';
 import { useSchemaIndex } from './schema-loader';
 import { usePersistentState } from './storage';
 import { Feedback } from './Feedback';
+import { SiteNotice } from './SiteNotice';
 import { Home } from './pages/Home';
 import { AudioProvider, useAudio } from './audio/AudioProvider';
 import { SoundMenu } from './audio/SoundControls';
@@ -133,6 +134,7 @@ export function App() {
         </main>
 
         <footer className="footer">
+          <SiteNotice />
           <div className="footer-row">
             <Feedback />
             <a className="btn link" href="#/home">

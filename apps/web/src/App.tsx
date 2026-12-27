@@ -172,7 +172,7 @@ function SupportLine() {
           Venmo<span className="sr-only"> {newTab}</span>
         </a>{' '}
         {tr('or', 'o')}{' '}
-        <a href="https://cash.app/$DougDevitre" target="_blank" rel="noopener noreferrer">
+        <a href="https://cash.app/$DouglasDevitre" target="_blank" rel="noopener noreferrer">
           Cash App<span className="sr-only"> {newTab}</span>
         </a>
         .

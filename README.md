@@ -1,5 +1,10 @@
 # Access To Housing Data
 
+<!-- BEGIN DISCLAIMER: synced from dougdevitre/access-to, edit it there -->
+> [!IMPORTANT]
+> **Educational information only.** Access to Housing Data is not legal, medical, mental health, financial or safety advice, and using it creates no professional relationship. **In danger now? Call 911. For crisis support, call or text 988.** Confirm anything important with the official source or a licensed professional. Read the full [disclaimer](DISCLAIMER.md).
+<!-- END DISCLAIMER -->
+
 Free, open-source tools for real estate data that follows the **RESO Data Dictionary 2.1**:
 explore every field, generate code, create realistic mock data, and validate listing files.
 Everything runs in your browser, so the files you check never leave your computer.
